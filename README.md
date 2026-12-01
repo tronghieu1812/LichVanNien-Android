@@ -28,4 +28,4 @@ Bài tập lớn môn Lập trình di động — Ứng dụng offline chạy tr
 3. Kết nối thiết bị Android thật (bật USB Debugging) hoặc chọn máy ảo AVD, nhấn **Run** (`Shift + F10`).
 
 ## 6. Giới hạn kỹ thuật
-- Thông báo nhắc nhở phụ thuộc vào quyền cấp thông báo (Android 13+) và chế độ tiết kiệm pin của từng hãng thiết bị; có thể không chính xác tuyệt đối từng phút nếu hệ thống hạn chế báo thức chính xác.
+- Thông báo nhắc nhở phụ thuộc vào quyền cấp thông báo và chế độ tiết kiệm pin của từng hãng thiết bị; có thể không chính xác tuyệt đối từng phút nếu hệ thống hạn chế báo thức chính xác.
