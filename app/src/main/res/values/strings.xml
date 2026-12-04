@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Lịch Vạn Niên</string>
+    <string name="title_activity_events">Quản lý sự kiện</string>
+    <string name="search_events">Tìm kiếm sự kiện, ghi chú...</string>
+    <string name="add_event">Thêm sự kiện</string>
+    <string name="edit_event">Sửa sự kiện</string>
+    <string name="event_title">Tiêu đề sự kiện</string>
+    <string name="event_description">Mô tả / Ghi chú</string>
+    <string name="event_date">Ngày diễn ra</string>
+    <string name="event_time">Giờ diễn ra</string>
+    <string name="reminder_toggle">Bật nhắc nhở thông báo</string>
+    <string name="save">Lưu</string>
+    <string name="cancel">Hủy</string>
+    <string name="delete">Xóa</string>
+    <string name="daily_notes">Ghi chú theo ngày</string>
+    <string name="save_note">Lưu ghi chú</string>
+    <string name="note_saved">Đã lưu ghi chú thành công</string>
+    <string name="event_saved">Đã lưu sự kiện thành công</string>
+    <string name="event_deleted">Đã xóa sự kiện</string>
+    <string name="confirm_delete">Bạn có chắc chắn muốn xóa sự kiện này?</string>
+</resources>

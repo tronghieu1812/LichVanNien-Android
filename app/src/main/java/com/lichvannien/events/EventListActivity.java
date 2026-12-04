@@ -1,0 +1,111 @@
+package com.lichvannien.events;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.EditText;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.lichvannien.R;
+
+import java.util.List;
+
+public class EventListActivity extends AppCompatActivity implements EventAdapter.OnEventClickListener {
+
+    private DatabaseHelper dbHelper;
+    private RecyclerView recyclerView;
+    private EventAdapter eventAdapter;
+    private EditText etSearch;
+    private FloatingActionButton fabAdd, fabNote;
+    private List<EventModel> eventList;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_event_list);
+
+        dbHelper = new DatabaseHelper(this);
+
+        recyclerView = findViewById(R.id.recyclerViewEvents);
+        etSearch = findViewById(R.id.etSearchEvents);
+        fabAdd = findViewById(R.id.fabAddEvent);
+        fabNote = findViewById(R.id.fabDailyNote);
+
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        loadEvents();
+
+        etSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                filterEvents(s.toString());
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {}
+        });
+
+        fabAdd.setOnClickListener(v -> {
+            Intent intent = new Intent(EventListActivity.this, AddEditEventActivity.class);
+            startActivity(intent);
+        });
+
+        fabNote.setOnClickListener(v -> {
+            Intent intent = new Intent(EventListActivity.this, DailyNoteActivity.class);
+            startActivity(intent);
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        loadEvents();
+    }
+
+    private void loadEvents() {
+        eventList = dbHelper.getAllEvents();
+        if (eventAdapter == null) {
+            eventAdapter = new EventAdapter(eventList, this);
+            recyclerView.setAdapter(eventAdapter);
+        } else {
+            eventAdapter.updateData(eventList);
+        }
+    }
+
+    private void filterEvents(String keyword) {
+        if (keyword.isEmpty()) {
+            loadEvents();
+        } else {
+            List<EventModel> filtered = dbHelper.searchEvents(keyword);
+            eventAdapter.updateData(filtered);
+        }
+    }
+
+    @Override
+    public void onEventClick(EventModel event) {
+        Intent intent = new Intent(EventListActivity.this, AddEditEventActivity.class);
+        intent.putExtra("event_object", event);
+        startActivity(intent);
+    }
+
+    @Override
+    public void onDeleteClick(EventModel event) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.delete)
+                .setMessage(R.string.confirm_delete)
+                .setPositiveButton(R.string.delete, (dialog, which) -> {
+                    dbHelper.deleteEvent(event.getId());
+                    loadEvents();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+}
