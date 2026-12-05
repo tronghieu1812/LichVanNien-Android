@@ -2,7 +2,7 @@
 package com.lichvannien.calendar.model;
 
 import com.lichvannien.calendar.utils.SolarCalendarUtils;
-
+import com.lichvannien.calendar.utils.LunarCalendarUtils;
 public class CalendarDay {
 
     private final int solarDay;
@@ -32,6 +32,16 @@ public class CalendarDay {
         this.solarMonth = month;
         this.solarYear = year;
         this.currentMonth = true;
+
+        int[] lunar = LunarCalendarUtils.convertSolarToLunar(
+                day, month, year);
+
+        setLunarDate(
+                lunar[0],
+                lunar[1],
+                lunar[2],
+                lunar[3] == 1
+        );
 
         int[] now = SolarCalendarUtils.getToday();
 
