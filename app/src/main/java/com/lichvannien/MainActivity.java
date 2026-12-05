@@ -11,6 +11,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.lichvannien.events.EventListActivity;
 import com.lichvannien.settings.SettingsFragment;
 import com.lichvannien.settings.SettingsManager;
+import com.lichvannien.utilities.UtilitiesFragment;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -22,6 +23,7 @@ public class MainActivity extends AppCompatActivity {
 
         settingsManager = new SettingsManager(this);
 
+        // Khoi phuc che do sang/toi
         AppCompatDelegate.setDefaultNightMode(
                 settingsManager.isDarkMode()
                         ? AppCompatDelegate.MODE_NIGHT_YES
@@ -33,6 +35,7 @@ public class MainActivity extends AppCompatActivity {
 
         bottomNavigation = findViewById(R.id.bottomNavigation);
 
+        // Xu ly thanh dieu huong
         bottomNavigation.setOnItemSelectedListener(item -> {
 
             int id = item.getItemId();
@@ -56,11 +59,8 @@ public class MainActivity extends AppCompatActivity {
 
             } else if (id == R.id.nav_utilities) {
 
-                Toast.makeText(this,
-                        "Module Tiện ích đang phát triển",
-                        Toast.LENGTH_SHORT).show();
-
-                return false;
+                showUtilities();
+                return true;
 
             } else if (id == R.id.nav_settings) {
 
@@ -71,11 +71,25 @@ public class MainActivity extends AppCompatActivity {
             return false;
         });
 
+        // Man hinh mac dinh khi mo ung dung
         if (savedInstanceState == null) {
             bottomNavigation.setSelectedItemId(R.id.nav_settings);
         }
     }
 
+    // Hien thi man hinh Tien ich
+    private void showUtilities() {
+
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(
+                        R.id.fragmentContainer,
+                        new UtilitiesFragment()
+                )
+                .commit();
+    }
+
+    // Hien thi man hinh Cai dat
     private void showSettings() {
 
         getSupportFragmentManager()

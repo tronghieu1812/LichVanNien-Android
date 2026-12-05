@@ -49,6 +49,14 @@
             android:enabled="true"
             android:exported="false" />
 
+        <activity
+            android:name=".utilities.TetCountdownActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".utilities.HolidayActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>
