@@ -1,3 +1,4 @@
+
 package com.lichvannien.utilities;
 
 import android.content.Intent;
@@ -15,7 +16,10 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.card.MaterialCardView;
 import com.lichvannien.R;
+import com.lichvannien.calendar.utils.SolarCalendarUtils;
 import com.lichvannien.settings.SettingsManager;
+
+import java.util.Locale;
 
 public class UtilitiesFragment extends Fragment {
 
@@ -54,6 +58,14 @@ public class UtilitiesFragment extends Fragment {
         return view;
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+
+        // Cap nhat dem nguoc khi quay lai man hinh
+        loadTetCountdown();
+    }
+
     // Anh xa cac thanh phan giao dien
     private void initViews(View view) {
 
@@ -82,6 +94,75 @@ public class UtilitiesFragment extends Fragment {
         );
     }
 
+    // Tinh va hien thi so ngay con lai den Tet
+    private void loadTetCountdown() {
+
+        try {
+
+            // Lay ngay hien tai
+            int[] today = TetCountdownUtils.getToday();
+
+            // Tim ngay Tet gan nhat chua qua
+            int[] tetDate = TetCountdownUtils.getNextTetDate(
+                    today[0],
+                    today[1],
+                    today[2]
+            );
+
+            // Chuyen sang so ngay Julian
+            int todayJulian = SolarCalendarUtils.toJulianDay(
+                    today[0],
+                    today[1],
+                    today[2]
+            );
+
+            int tetJulian = SolarCalendarUtils.toJulianDay(
+                    tetDate[0],
+                    tetDate[1],
+                    tetDate[2]
+            );
+
+            // Tinh so ngay con lai
+            int daysRemaining = tetJulian - todayJulian;
+
+            // Dinh dang ngay Tet
+            String formattedDate = String.format(
+                    Locale.US,
+                    "%02d/%02d/%04d",
+                    tetDate[0],
+                    tetDate[1],
+                    tetDate[2]
+            );
+
+            // Hien thi so ngay con lai
+            tvCountdownDays.setText(
+                    daysRemaining + " ngày"
+            );
+
+            // Hien thi thong tin Tet
+            if (daysRemaining == 0) {
+
+                tvTetDate.setText(
+                        "Chúc mừng năm mới!"
+                );
+
+            } else {
+
+                tvTetDate.setText(
+                        "Tết Nguyên đán: " + formattedDate
+                );
+            }
+
+        } catch (IllegalArgumentException e) {
+
+            tvCountdownDays.setText("-- ngày");
+
+            tvTetDate.setText(
+                    "Ngày ngoài phạm vi hỗ trợ"
+            );
+        }
+    }
+
     // Xu ly su kien nguoi dung
     private void setupListeners() {
 
@@ -106,6 +187,7 @@ public class UtilitiesFragment extends Fragment {
 
             startActivity(intent);
         });
+
         // Bat tat nhac ngay ram
         switchFullMoon.setOnCheckedChangeListener(
                 (buttonView, isChecked) -> {
