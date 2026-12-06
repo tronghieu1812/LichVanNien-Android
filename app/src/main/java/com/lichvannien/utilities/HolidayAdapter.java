@@ -1,3 +1,4 @@
+
 package com.lichvannien.utilities;
 
 import android.view.LayoutInflater;
@@ -9,6 +10,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.lichvannien.R;
+import com.lichvannien.calendar.utils.LunarCalendarUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -45,37 +47,76 @@ public class HolidayAdapter extends
 
         Holiday holiday = holidays.get(position);
 
+        int day = holiday.getDay();
+        int month = holiday.getMonth();
+        int year = holiday.getYear();
+
+        // Hien thi ngay duong lich trong o mau xanh
         holder.tvHolidayDay.setText(
-                String.format(Locale.getDefault(),
-                        "%02d", holiday.getDay())
+                String.format(Locale.US, "%02d", day)
         );
 
         holder.tvHolidayMonth.setText(
-                "THG " + holiday.getMonth()
+                "THG " + month
         );
 
+        // Hien thi ten ngay le
         holder.tvHolidayName.setText(
                 holiday.getName()
         );
 
-        String date = String.format(
-                Locale.getDefault(),
+        // Dinh dang ngay duong lich
+        String solarDate = String.format(
+                Locale.US,
                 "%02d/%02d/%04d",
-                holiday.getDay(),
-                holiday.getMonth(),
-                holiday.getYear()
+                day,
+                month,
+                year
         );
 
-        holder.tvHolidayDate.setText(date);
-
-        holder.tvHolidayType.setText(
-                holiday.isLunar()
-                        ? "Âm lịch"
-                        : "Dương lịch"
+        holder.tvHolidayDate.setText(
+                "Dương lịch: " + solarDate
         );
 
+        // Chuyen ngay duong lich sang am lich
+        try {
+
+            int[] lunar = LunarCalendarUtils
+                    .convertSolarToLunar(day, month, year);
+
+            String lunarDate = String.format(
+                    Locale.US,
+                    "%02d/%02d/%04d",
+                    lunar[0],
+                    lunar[1],
+                    lunar[2]
+            );
+
+            // Hien thi thang nhuan neu co
+            if (lunar[3] == 1) {
+                lunarDate += " (nhuận)";
+            }
+
+            holder.tvHolidayType.setText(
+                    "Âm lịch: " + lunarDate
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            holder.tvHolidayType.setText(
+                    "Âm lịch: --"
+            );
+        }
+
+        // Phan loai ngay le
+        String holidayType = holiday.isLunar()
+                ? "Lễ âm lịch"
+                : "Lễ dương lịch";
+
+        // Hien thi loai ngay le va mo ta
         holder.tvHolidayDescription.setText(
-                holiday.getDescription()
+                holidayType + "\n"
+                        + holiday.getDescription()
         );
     }
 

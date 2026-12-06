@@ -1,23 +1,36 @@
+
 package com.lichvannien.utilities;
+
+import com.lichvannien.calendar.utils.LunarCalendarUtils;
+import com.lichvannien.calendar.utils.SolarCalendarUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Calendar;
+import java.util.TimeZone;
 
 public final class HolidayUtils {
 
     private HolidayUtils() {
     }
 
-    // Lay danh sach ngay le theo nam
+    // Lay danh sach ngay le theo nam duong lich
     public static List<Holiday> getHolidays(int year) {
+
+        if (year < 1900 || year > 2100) {
+            throw new IllegalArgumentException(
+                    "Nam ngoai pham vi ho tro"
+            );
+        }
 
         List<Holiday> holidays = new ArrayList<>();
 
         // Them ngay le duong lich
         addSolarHolidays(holidays, year);
 
-        // Ngay le am lich se duoc tich hop sau
+        // Them ngay le am lich
+        addLunarHolidays(holidays, year);
 
         // Sap xep theo thang va ngay
         Collections.sort(holidays, (h1, h2) -> {
@@ -38,7 +51,7 @@ public final class HolidayUtils {
         return holidays;
     }
 
-    // Danh sach ngay le va ngay ky niem duong lich
+    // Danh sach ngay le duong lich
     private static void addSolarHolidays(
             List<Holiday> holidays, int year) {
 
@@ -121,16 +134,228 @@ public final class HolidayUtils {
         ));
     }
 
-    // Tra cuu ngay le theo ngay duong lich
+    // Them ngay le am lich trong nam duong lich
+    private static void addLunarHolidays(
+            List<Holiday> holidays, int year) {
+
+        Calendar calendar = Calendar.getInstance(
+                TimeZone.getTimeZone("Asia/Ho_Chi_Minh")
+        );
+
+        calendar.clear();
+        calendar.set(year, Calendar.JANUARY, 1);
+
+        // Duyet tung ngay trong nam
+        while (calendar.get(Calendar.YEAR) == year) {
+
+            int day = calendar.get(Calendar.DAY_OF_MONTH);
+            int month = calendar.get(Calendar.MONTH) + 1;
+
+            // Chuyen ngay duong sang ngay am
+            int[] lunar = LunarCalendarUtils
+                    .convertSolarToLunar(day, month, year);
+
+            int lunarDay = lunar[0];
+            int lunarMonth = lunar[1];
+            boolean isLeapMonth = lunar[3] == 1;
+
+            // Khong lap lai ngay le trong thang nhuan
+            if (!isLeapMonth) {
+
+                addLunarHolidayByDate(
+                        holidays,
+                        day, month, year,
+                        lunarDay, lunarMonth
+                );
+            }
+
+            // Kiem tra ngay cuoi nam am lich
+            if (lunarMonth == 12 && lunarDay >= 29) {
+
+                Calendar nextDate = (Calendar) calendar.clone();
+
+                nextDate.add(Calendar.DAY_OF_MONTH, 1);
+
+                int nextYear = nextDate.get(Calendar.YEAR);
+
+                if (nextYear <= 2100) {
+
+                    int[] nextLunar = LunarCalendarUtils
+                            .convertSolarToLunar(
+                                    nextDate.get(Calendar.DAY_OF_MONTH),
+                                    nextDate.get(Calendar.MONTH) + 1,
+                                    nextYear
+                            );
+
+                    // Neu ngay mai la mung 1 Tet
+                    // thi hom nay la ngay Giao thua
+                    if (nextLunar[0] == 1
+                            && nextLunar[1] == 1
+                            && nextLunar[3] == 0) {
+
+                        holidays.add(new Holiday(
+                                "Giao thừa",
+                                day, month, year, true,
+                                "Ngày cuối cùng của năm âm lịch"
+                        ));
+                    }
+                }
+            }
+
+            calendar.add(Calendar.DAY_OF_MONTH, 1);
+        }
+    }
+
+    // Xac dinh ngay le dua tren ngay thang am lich
+    private static void addLunarHolidayByDate(
+            List<Holiday> holidays,
+            int day, int month, int year,
+            int lunarDay, int lunarMonth) {
+
+        String name = null;
+        String description = null;
+
+        if (lunarMonth == 1 && lunarDay == 1) {
+
+            name = "Tết Nguyên đán";
+            description = "Mùng 1 tháng Giêng âm lịch";
+
+        } else if (lunarMonth == 1 && lunarDay == 2) {
+
+            name = "Mùng 2 Tết";
+            description = "Mùng 2 tháng Giêng âm lịch";
+
+        } else if (lunarMonth == 1 && lunarDay == 3) {
+
+            name = "Mùng 3 Tết";
+            description = "Mùng 3 tháng Giêng âm lịch";
+
+        } else if (lunarMonth == 1 && lunarDay == 15) {
+
+            name = "Tết Nguyên tiêu";
+            description = "Rằm tháng Giêng âm lịch";
+
+        } else if (lunarMonth == 3 && lunarDay == 10) {
+
+            name = "Giỗ Tổ Hùng Vương";
+            description = "Mùng 10 tháng 3 âm lịch";
+
+        } else if (lunarMonth == 4 && lunarDay == 15) {
+
+            name = "Lễ Phật đản";
+            description = "Rằm tháng 4 âm lịch";
+
+        } else if (lunarMonth == 5 && lunarDay == 5) {
+
+            name = "Tết Đoan ngọ";
+            description = "Mùng 5 tháng 5 âm lịch";
+
+        } else if (lunarMonth == 7 && lunarDay == 15) {
+
+            name = "Lễ Vu Lan";
+            description = "Rằm tháng 7 âm lịch";
+
+        } else if (lunarMonth == 8 && lunarDay == 15) {
+
+            name = "Tết Trung thu";
+            description = "Rằm tháng 8 âm lịch";
+
+        } else if (lunarMonth == 9 && lunarDay == 9) {
+
+            name = "Tết Trùng cửu";
+            description = "Mùng 9 tháng 9 âm lịch";
+
+        } else if (lunarMonth == 10 && lunarDay == 15) {
+
+            name = "Tết Hạ nguyên";
+            description = "Rằm tháng 10 âm lịch";
+
+        } else if (lunarMonth == 12 && lunarDay == 23) {
+
+            name = "Ông Công, ông Táo";
+            description = "Ngày 23 tháng Chạp âm lịch";
+        }
+
+        if (name != null) {
+
+            holidays.add(new Holiday(
+                    name,
+                    day, month, year,
+                    true,
+                    description
+            ));
+        }
+    }
+
+    // Tra cuu ten ngay le theo ngay duong lich
     public static String getHolidayName(
             int day, int month, int year) {
 
+        if (!SolarCalendarUtils.isValidDate(day, month, year)
+                || year < 1900 || year > 2100) {
+            return "";
+        }
+
+        List<Holiday> holidays = new ArrayList<>();
+
+        // Kiem tra ngay le duong lich
+        addSolarHolidays(holidays, year);
+
+        // Chuyen ngay dang tra cuu sang am lich
+        int[] lunar = LunarCalendarUtils
+                .convertSolarToLunar(day, month, year);
+
+        if (lunar[3] == 0) {
+
+            addLunarHolidayByDate(
+                    holidays,
+                    day, month, year,
+                    lunar[0], lunar[1]
+            );
+        }
+
+        // Kiem tra Giao thua
+        if (lunar[1] == 12 && lunar[0] >= 29) {
+
+            Calendar nextDate = Calendar.getInstance(
+                    TimeZone.getTimeZone("Asia/Ho_Chi_Minh")
+            );
+
+            nextDate.clear();
+            nextDate.set(year, month - 1, day);
+            nextDate.add(Calendar.DAY_OF_MONTH, 1);
+
+            int nextYear = nextDate.get(Calendar.YEAR);
+
+            if (nextYear <= 2100) {
+
+                int[] nextLunar = LunarCalendarUtils
+                        .convertSolarToLunar(
+                                nextDate.get(Calendar.DAY_OF_MONTH),
+                                nextDate.get(Calendar.MONTH) + 1,
+                                nextYear
+                        );
+
+                if (nextLunar[0] == 1
+                        && nextLunar[1] == 1
+                        && nextLunar[3] == 0) {
+
+                    holidays.add(new Holiday(
+                            "Giao thừa",
+                            day, month, year, true,
+                            "Ngày cuối cùng của năm âm lịch"
+                    ));
+                }
+            }
+        }
+
         StringBuilder result = new StringBuilder();
 
-        for (Holiday holiday : getHolidays(year)) {
+        for (Holiday holiday : holidays) {
 
             if (holiday.getDay() == day
-                    && holiday.getMonth() == month) {
+                    && holiday.getMonth() == month
+                    && holiday.getYear() == year) {
 
                 if (result.length() > 0) {
                     result.append(", ");
