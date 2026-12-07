@@ -18,6 +18,7 @@
         android:theme="@style/Theme.LichVanNien"
         tools:targetApi="31">
 
+        <!-- Man hinh chinh -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
@@ -29,6 +30,7 @@
 
         </activity>
 
+        <!-- Module quan ly su kien - TV2 -->
         <activity
             android:name=".events.EventListActivity"
             android:exported="false"
@@ -49,6 +51,7 @@
             android:enabled="true"
             android:exported="false" />
 
+        <!-- Module tien ich - TV3 -->
         <activity
             android:name=".utilities.TetCountdownActivity"
             android:exported="false" />
@@ -56,6 +59,20 @@
         <activity
             android:name=".utilities.HolidayActivity"
             android:exported="false" />
+
+        <!-- Receiver nhac ngay ram va mung 1 - TV3 -->
+        <receiver
+            android:name=".notification.ReminderReceiver"
+            android:enabled="true"
+            android:exported="false">
+
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+
+        </receiver>
 
     </application>
 

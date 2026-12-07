@@ -18,8 +18,13 @@ import com.google.android.material.card.MaterialCardView;
 import com.lichvannien.R;
 import com.lichvannien.calendar.utils.SolarCalendarUtils;
 import com.lichvannien.settings.SettingsManager;
+import com.lichvannien.notification.LunarReminderScheduler;
+import com.lichvannien.notification.NotificationHelper;
 
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
 import java.util.Locale;
+import java.util.TimeZone;
 
 public class UtilitiesFragment extends Fragment {
 
@@ -62,8 +67,9 @@ public class UtilitiesFragment extends Fragment {
     public void onResume() {
         super.onResume();
 
-        // Cap nhat dem nguoc khi quay lai man hinh
+        // Cap nhat du lieu khi quay lai man hinh
         loadTetCountdown();
+        loadLunarReminderDates();
     }
 
     // Anh xa cac thanh phan giao dien
@@ -99,17 +105,14 @@ public class UtilitiesFragment extends Fragment {
 
         try {
 
-            // Lay ngay hien tai
             int[] today = TetCountdownUtils.getToday();
 
-            // Tim ngay Tet gan nhat chua qua
             int[] tetDate = TetCountdownUtils.getNextTetDate(
                     today[0],
                     today[1],
                     today[2]
             );
 
-            // Chuyen sang so ngay Julian
             int todayJulian = SolarCalendarUtils.toJulianDay(
                     today[0],
                     today[1],
@@ -122,10 +125,8 @@ public class UtilitiesFragment extends Fragment {
                     tetDate[2]
             );
 
-            // Tinh so ngay con lai
             int daysRemaining = tetJulian - todayJulian;
 
-            // Dinh dang ngay Tet
             String formattedDate = String.format(
                     Locale.US,
                     "%02d/%02d/%04d",
@@ -134,12 +135,10 @@ public class UtilitiesFragment extends Fragment {
                     tetDate[2]
             );
 
-            // Hien thi so ngay con lai
             tvCountdownDays.setText(
                     daysRemaining + " ngày"
             );
 
-            // Hien thi thong tin Tet
             if (daysRemaining == 0) {
 
                 tvTetDate.setText(
@@ -159,6 +158,62 @@ public class UtilitiesFragment extends Fragment {
 
             tvTetDate.setText(
                     "Ngày ngoài phạm vi hỗ trợ"
+            );
+        }
+    }
+
+    // Hien thi ngay ram va mung 1 tiep theo
+    private void loadLunarReminderDates() {
+
+        SimpleDateFormat formatter =
+                new SimpleDateFormat(
+                        "dd/MM/yyyy",
+                        Locale.US
+                );
+
+        formatter.setTimeZone(
+                TimeZone.getTimeZone("Asia/Ho_Chi_Minh")
+        );
+
+        // Tim ngay ram tiep theo
+        try {
+
+            Calendar nextFullMoon =
+                    LunarReminderUtils.getNextFullMoon();
+
+            tvNextFullMoon.setText(
+                    "Ngày rằm: "
+                            + formatter.format(
+                            nextFullMoon.getTime()
+                    )
+            );
+
+        } catch (IllegalArgumentException |
+                 IllegalStateException e) {
+
+            tvNextFullMoon.setText(
+                    "Không xác định được ngày rằm"
+            );
+        }
+
+        // Tim ngay mung 1 tiep theo
+        try {
+
+            Calendar nextFirstDay =
+                    LunarReminderUtils.getNextFirstDay();
+
+            tvNextFirstDay.setText(
+                    "Mùng 1: "
+                            + formatter.format(
+                            nextFirstDay.getTime()
+                    )
+            );
+
+        } catch (IllegalArgumentException |
+                 IllegalStateException e) {
+
+            tvNextFirstDay.setText(
+                    "Không xác định được ngày mùng 1"
             );
         }
     }
@@ -194,15 +249,34 @@ public class UtilitiesFragment extends Fragment {
 
                     settingsManager.setFullMoonEnabled(isChecked);
 
-                    String message = isChecked
-                            ? "Đã lưu cài đặt bật nhắc ngày rằm"
-                            : "Đã lưu cài đặt tắt nhắc ngày rằm";
+                    if (isChecked) {
 
-                    Toast.makeText(
-                            requireContext(),
-                            message,
-                            Toast.LENGTH_SHORT
-                    ).show();
+                        // Dat lich nhac ngay ram
+                        LunarReminderScheduler.scheduleFullMoon(
+                                requireContext()
+                        );
+
+                        showReminderStatus("ngày rằm");
+
+                    } else {
+
+                        // Huy lich nhac ngay ram
+                        LunarReminderScheduler.cancelFullMoon(
+                                requireContext()
+                        );
+
+                        // Xoa thong bao dang hien thi
+                        NotificationHelper.cancelNotification(
+                                requireContext(),
+                                NotificationHelper.FULL_MOON_NOTIFICATION_ID
+                        );
+
+                        Toast.makeText(
+                                requireContext(),
+                                "Đã tắt nhắc ngày rằm",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
                 }
         );
 
@@ -212,16 +286,61 @@ public class UtilitiesFragment extends Fragment {
 
                     settingsManager.setFirstDayEnabled(isChecked);
 
-                    String message = isChecked
-                            ? "Đã lưu cài đặt bật nhắc ngày mùng 1"
-                            : "Đã lưu cài đặt tắt nhắc ngày mùng 1";
+                    if (isChecked) {
 
-                    Toast.makeText(
-                            requireContext(),
-                            message,
-                            Toast.LENGTH_SHORT
-                    ).show();
+                        // Dat lich nhac ngay mung 1
+                        LunarReminderScheduler.scheduleFirstDay(
+                                requireContext()
+                        );
+
+                        showReminderStatus("ngày mùng 1");
+
+                    } else {
+
+                        // Huy lich nhac ngay mung 1
+                        LunarReminderScheduler.cancelFirstDay(
+                                requireContext()
+                        );
+
+                        // Xoa thong bao dang hien thi
+                        NotificationHelper.cancelNotification(
+                                requireContext(),
+                                NotificationHelper.FIRST_DAY_NOTIFICATION_ID
+                        );
+
+                        Toast.makeText(
+                                requireContext(),
+                                "Đã tắt nhắc ngày mùng 1",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
                 }
         );
+    }
+
+    // Hien thi trang thai nhac nho
+    private void showReminderStatus(String reminderName) {
+
+        String message;
+
+        if (!settingsManager.isNotificationEnabled()) {
+
+            message = "Đã lưu cài đặt. Thông báo chung đang tắt.";
+
+        } else if (!NotificationHelper.hasNotificationPermission(
+                requireContext())) {
+
+            message = "Đã lưu cài đặt. Chưa có quyền thông báo.";
+
+        } else {
+
+            message = "Đã bật nhắc " + reminderName;
+        }
+
+        Toast.makeText(
+                requireContext(),
+                message,
+                Toast.LENGTH_SHORT
+        ).show();
     }
 }
