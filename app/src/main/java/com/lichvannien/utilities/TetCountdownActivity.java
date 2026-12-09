@@ -30,11 +30,11 @@ public class TetCountdownActivity extends AppCompatActivity {
 
         initViews();
         setupListeners();
+        loadTetData();
     }
 
     // Anh xa giao dien
     private void initViews() {
-
         btnBack = findViewById(R.id.btnBack);
 
         tvTetYear = findViewById(R.id.tvTetYear);
@@ -50,9 +50,25 @@ public class TetCountdownActivity extends AppCompatActivity {
         tvInfoCanChi = findViewById(R.id.tvInfoCanChi);
     }
 
+    // Tai du lieu dem nguoc Tet
+    private void loadTetData() {
+        try {
+            TetCountdownUtils.TetInfo info = TetCountdownUtils.getTetCountdown();
+            if (info != null) {
+                tvDaysRemaining.setText(String.valueOf(info.daysRemaining));
+                tvTetSolarDate.setText(info.tetSolarDateStr);
+                tvInfoSolarDate.setText("Dương lịch: " + info.tetSolarDateStr);
+                tvInfoLunarDate.setText("Âm lịch: 01/01");
+                tvInfoCanChi.setText("Năm âm lịch: Tết Nguyên Đán");
+            }
+        } catch (Exception e) {
+            tvDaysRemaining.setText("--");
+            tvTetSolarDate.setText("--/--/----");
+        }
+    }
+
     // Xu ly su kien
     private void setupListeners() {
-
         btnBack.setOnClickListener(v -> finish());
     }
 }

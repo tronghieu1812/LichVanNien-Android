@@ -2,12 +2,12 @@ package com.lichvannien;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.lichvannien.calendar.fragment.DayCalendarFragment;
 import com.lichvannien.events.EventListActivity;
 import com.lichvannien.settings.SettingsFragment;
 import com.lichvannien.settings.SettingsManager;
@@ -42,11 +42,8 @@ public class MainActivity extends AppCompatActivity {
 
             if (id == R.id.nav_calendar) {
 
-                Toast.makeText(this,
-                        "Module Lịch đang phát triển",
-                        Toast.LENGTH_SHORT).show();
-
-                return false;
+                showCalendar();
+                return true;
 
             } else if (id == R.id.nav_events) {
 
@@ -73,8 +70,19 @@ public class MainActivity extends AppCompatActivity {
 
         // Man hinh mac dinh khi mo ung dung
         if (savedInstanceState == null) {
-            bottomNavigation.setSelectedItemId(R.id.nav_settings);
+            bottomNavigation.setSelectedItemId(R.id.nav_calendar);
         }
+    }
+
+    // Hien thi man hinh Lich
+    private void showCalendar() {
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(
+                        R.id.fragmentContainer,
+                        new DayCalendarFragment()
+                )
+                .commit();
     }
 
     // Hien thi man hinh Tien ich
