@@ -1,4 +1,3 @@
-
 package com.lichvannien.utilities;
 
 import android.content.Intent;
@@ -32,6 +31,10 @@ public class UtilitiesFragment extends Fragment {
 
     private MaterialCardView cardTetCountdown;
     private MaterialCardView cardHoliday;
+
+    // Bo sung tu develop
+    private MaterialCardView cardFullMoon;
+    private MaterialCardView cardFirstDay;
 
     private TextView tvCountdownDays;
     private TextView tvTetDate;
@@ -77,6 +80,10 @@ public class UtilitiesFragment extends Fragment {
 
         cardTetCountdown = view.findViewById(R.id.cardTetCountdown);
         cardHoliday = view.findViewById(R.id.cardHoliday);
+
+        // Bo sung tu develop
+        cardFullMoon = view.findViewById(R.id.cardFullMoon);
+        cardFirstDay = view.findViewById(R.id.cardFirstDay);
 
         tvCountdownDays = view.findViewById(R.id.tvCountdownDays);
         tvTetDate = view.findViewById(R.id.tvTetDate);
@@ -242,6 +249,21 @@ public class UtilitiesFragment extends Fragment {
 
             startActivity(intent);
         });
+
+        // Bo sung tu develop:
+        // Click ca the de bat/tat nhac ngay ram
+        if (cardFullMoon != null) {
+            cardFullMoon.setOnClickListener(
+                    v -> switchFullMoon.toggle()
+            );
+        }
+
+        // Click ca the de bat/tat nhac ngay mung 1
+        if (cardFirstDay != null) {
+            cardFirstDay.setOnClickListener(
+                    v -> switchFirstDay.toggle()
+            );
+        }
 
         // Bat tat nhac ngay ram
         switchFullMoon.setOnCheckedChangeListener(
