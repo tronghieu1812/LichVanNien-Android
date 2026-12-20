@@ -1,99 +1,107 @@
+
 package com.lichvannien.utilities;
 
 import com.lichvannien.calendar.utils.LunarCalendarUtils;
+import com.lichvannien.calendar.utils.SolarCalendarUtils;
 
 import java.util.Calendar;
-import java.util.GregorianCalendar;
+import java.util.TimeZone;
 
-public class TetCountdownUtils {
+public final class TetCountdownUtils {
 
-    public static class TetInfo {
-        public int daysRemaining;
-        public String tetSolarDateStr;
-
-        public TetInfo(int daysRemaining, String tetSolarDateStr) {
-            this.daysRemaining = daysRemaining;
-            this.tetSolarDateStr = tetSolarDateStr;
-        }
+    private TetCountdownUtils() {
     }
 
-    public static TetInfo getTetCountdown() {
-        Calendar today = Calendar.getInstance();
-        int currentYear = today.get(Calendar.YEAR);
+    // Lay ngay hien tai theo mui gio Viet Nam
+    public static int[] getToday() {
 
-        int[] tetSolar = null;
-        for (int y = currentYear; y <= currentYear + 1; y++) {
-            try {
-                int[] solar = LunarCalendarUtils.convertLunarToSolar(1, 1, y, false);
-                Calendar tetCal = new GregorianCalendar(solar[2], solar[1] - 1, solar[0]);
-                if (!tetCal.before(clearTime(today)) || isSameDay(tetCal, today)) {
-                    tetSolar = solar;
-                    break;
-                }
-            } catch (Exception e) {
-                // ignore
-            }
-        }
+        Calendar calendar = Calendar.getInstance(
+                TimeZone.getTimeZone("Asia/Ho_Chi_Minh")
+        );
 
-        if (tetSolar == null) {
-            try {
-                tetSolar = LunarCalendarUtils.convertLunarToSolar(1, 1, currentYear + 1, false);
-            } catch (Exception e) {
-                tetSolar = new int[]{6, 2, 2027};
-            }
+        return new int[]{
+                calendar.get(Calendar.DAY_OF_MONTH),
+                calendar.get(Calendar.MONTH) + 1,
+                calendar.get(Calendar.YEAR)
+        };
+    }
+
+    // Tim ngay Tet Nguyen dan gan nhat chua qua
+    public static int[] getNextTetDate(
+            int day, int month, int year) {
+
+        if (!SolarCalendarUtils.isValidDate(day, month, year)
+                || year < 1900 || year > 2100) {
+
+            throw new IllegalArgumentException(
+                    "Ngay ngoai pham vi ho tro"
+            );
         }
 
-        Calendar tetCal = new GregorianCalendar(tetSolar[2], tetSolar[1] - 1, tetSolar[0]);
-        long diffMillis = tetCal.getTimeInMillis() - clearTime(today).getTimeInMillis();
-        int days = (int) (diffMillis / (24 * 60 * 60 * 1000));
-        if (days < 0) days = 0;
+        int todayJulian = SolarCalendarUtils.toJulianDay(
+                day, month, year
+        );
 
-        String dateStr = String.format("%02d/%02d/%d", tetSolar[0], tetSolar[1], tetSolar[2]);
-        return new TetInfo(days, dateStr);
-    }
+        // Chuyen mung 1 Tet nam hien tai sang duong lich
+        int[] tetDate = LunarCalendarUtils.convertLunarToSolar(
+                1, 1, year, false
+        );
 
-    public static String getNextFullMoon() {
-        return getNextLunarDateStr(15, "Ngày rằm");
-    }
+        int tetJulian = SolarCalendarUtils.toJulianDay(
+                tetDate[0], tetDate[1], tetDate[2]
+        );
 
-    public static String getNextFirstDay() {
-        return getNextLunarDateStr(1, "Mùng 1");
-    }
+        // Neu Tet nam nay da qua
+        if (tetJulian < todayJulian) {
 
-    private static String getNextLunarDateStr(int targetLunarDay, String prefix) {
-        Calendar cal = Calendar.getInstance();
-        for (int i = 0; i < 40; i++) {
-            try {
-                int[] lunar = LunarCalendarUtils.convertSolarToLunar(
-                        cal.get(Calendar.DAY_OF_MONTH),
-                        cal.get(Calendar.MONTH) + 1,
-                        cal.get(Calendar.YEAR)
+            if (year == 2100) {
+                throw new IllegalArgumentException(
+                        "Tet tiep theo ngoai pham vi ho tro"
                 );
-                if (lunar[0] == targetLunarDay) {
-                    return String.format("%s: %02d/%02d/%d", prefix,
-                            cal.get(Calendar.DAY_OF_MONTH),
-                            cal.get(Calendar.MONTH) + 1,
-                            cal.get(Calendar.YEAR));
-                }
-            } catch (Exception e) {
-                // ignore
             }
-            cal.add(Calendar.DAY_OF_MONTH, 1);
+
+            tetDate = LunarCalendarUtils.convertLunarToSolar(
+                    1, 1, year + 1, false
+            );
         }
-        return prefix + ": --/--/----";
+
+        return tetDate;
     }
 
-    private static Calendar clearTime(Calendar c) {
-        Calendar clone = (Calendar) c.clone();
-        clone.set(Calendar.HOUR_OF_DAY, 0);
-        clone.set(Calendar.MINUTE, 0);
-        clone.set(Calendar.SECOND, 0);
-        clone.set(Calendar.MILLISECOND, 0);
-        return clone;
+    // Tim ngay Tet tinh tu hom nay
+    public static int[] getNextTetDate() {
+
+        int[] today = getToday();
+
+        return getNextTetDate(
+                today[0], today[1], today[2]
+        );
     }
 
-    private static boolean isSameDay(Calendar c1, Calendar c2) {
-        return c1.get(Calendar.YEAR) == c2.get(Calendar.YEAR) &&
-                c1.get(Calendar.DAY_OF_YEAR) == c2.get(Calendar.DAY_OF_YEAR);
+    // Tinh so ngay con lai den Tet
+    public static int getDaysUntilTet(
+            int day, int month, int year) {
+
+        int[] tetDate = getNextTetDate(day, month, year);
+
+        int todayJulian = SolarCalendarUtils.toJulianDay(
+                day, month, year
+        );
+
+        int tetJulian = SolarCalendarUtils.toJulianDay(
+                tetDate[0], tetDate[1], tetDate[2]
+        );
+
+        return tetJulian - todayJulian;
+    }
+
+    // Tinh so ngay con lai tinh tu hom nay
+    public static int getDaysUntilTet() {
+
+        int[] today = getToday();
+
+        return getDaysUntilTet(
+                today[0], today[1], today[2]
+        );
     }
 }

@@ -15,7 +15,15 @@ import androidx.fragment.app.Fragment;
 
 import com.google.android.material.card.MaterialCardView;
 import com.lichvannien.R;
+import com.lichvannien.calendar.utils.SolarCalendarUtils;
 import com.lichvannien.settings.SettingsManager;
+import com.lichvannien.notification.LunarReminderScheduler;
+import com.lichvannien.notification.NotificationHelper;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
+import java.util.TimeZone;
 
 public class UtilitiesFragment extends Fragment {
 
@@ -23,6 +31,8 @@ public class UtilitiesFragment extends Fragment {
 
     private MaterialCardView cardTetCountdown;
     private MaterialCardView cardHoliday;
+
+    // Bo sung tu develop
     private MaterialCardView cardFullMoon;
     private MaterialCardView cardFirstDay;
 
@@ -51,16 +61,27 @@ public class UtilitiesFragment extends Fragment {
 
         initViews(view);
         loadSettings();
-        loadUtilityData();
         setupListeners();
 
         return view;
     }
 
+    @Override
+    public void onResume() {
+        super.onResume();
+
+        // Cap nhat du lieu khi quay lai man hinh
+        loadTetCountdown();
+        loadLunarReminderDates();
+    }
+
     // Anh xa cac thanh phan giao dien
     private void initViews(View view) {
+
         cardTetCountdown = view.findViewById(R.id.cardTetCountdown);
         cardHoliday = view.findViewById(R.id.cardHoliday);
+
+        // Bo sung tu develop
         cardFullMoon = view.findViewById(R.id.cardFullMoon);
         cardFirstDay = view.findViewById(R.id.cardFirstDay);
 
@@ -76,6 +97,7 @@ public class UtilitiesFragment extends Fragment {
 
     // Doc trang thai cai dat da luu
     private void loadSettings() {
+
         switchFullMoon.setChecked(
                 settingsManager.isFullMoonEnabled()
         );
@@ -85,90 +107,262 @@ public class UtilitiesFragment extends Fragment {
         );
     }
 
-    // Tai du lieu tien ich (dem nguoc Tet, ngay ram, mung 1)
-    private void loadUtilityData() {
+    // Tinh va hien thi so ngay con lai den Tet
+    private void loadTetCountdown() {
+
         try {
-            TetCountdownUtils.TetInfo tetInfo = TetCountdownUtils.getTetCountdown();
-            if (tetInfo != null) {
-                tvCountdownDays.setText(tetInfo.daysRemaining + " ngày");
-                tvTetDate.setText("Tết Nguyên Đán: " + tetInfo.tetSolarDateStr);
+
+            int[] today = TetCountdownUtils.getToday();
+
+            int[] tetDate = TetCountdownUtils.getNextTetDate(
+                    today[0],
+                    today[1],
+                    today[2]
+            );
+
+            int todayJulian = SolarCalendarUtils.toJulianDay(
+                    today[0],
+                    today[1],
+                    today[2]
+            );
+
+            int tetJulian = SolarCalendarUtils.toJulianDay(
+                    tetDate[0],
+                    tetDate[1],
+                    tetDate[2]
+            );
+
+            int daysRemaining = tetJulian - todayJulian;
+
+            String formattedDate = String.format(
+                    Locale.US,
+                    "%02d/%02d/%04d",
+                    tetDate[0],
+                    tetDate[1],
+                    tetDate[2]
+            );
+
+            tvCountdownDays.setText(
+                    daysRemaining + " ngày"
+            );
+
+            if (daysRemaining == 0) {
+
+                tvTetDate.setText(
+                        "Chúc mừng năm mới!"
+                );
+
+            } else {
+
+                tvTetDate.setText(
+                        "Tết Nguyên đán: " + formattedDate
+                );
             }
-        } catch (Exception e) {
+
+        } catch (IllegalArgumentException e) {
+
             tvCountdownDays.setText("-- ngày");
-            tvTetDate.setText("Tết Nguyên Đán");
+
+            tvTetDate.setText(
+                    "Ngày ngoài phạm vi hỗ trợ"
+            );
+        }
+    }
+
+    // Hien thi ngay ram va mung 1 tiep theo
+    private void loadLunarReminderDates() {
+
+        SimpleDateFormat formatter =
+                new SimpleDateFormat(
+                        "dd/MM/yyyy",
+                        Locale.US
+                );
+
+        formatter.setTimeZone(
+                TimeZone.getTimeZone("Asia/Ho_Chi_Minh")
+        );
+
+        // Tim ngay ram tiep theo
+        try {
+
+            Calendar nextFullMoon =
+                    LunarReminderUtils.getNextFullMoon();
+
+            tvNextFullMoon.setText(
+                    "Ngày rằm: "
+                            + formatter.format(
+                            nextFullMoon.getTime()
+                    )
+            );
+
+        } catch (IllegalArgumentException |
+                 IllegalStateException e) {
+
+            tvNextFullMoon.setText(
+                    "Không xác định được ngày rằm"
+            );
         }
 
+        // Tim ngay mung 1 tiep theo
         try {
-            String fullMoonStr = TetCountdownUtils.getNextFullMoon();
-            tvNextFullMoon.setText(fullMoonStr);
-        } catch (Exception e) {
-            tvNextFullMoon.setText("Ngày 15 âm lịch");
-        }
 
-        try {
-            String firstDayStr = TetCountdownUtils.getNextFirstDay();
-            tvNextFirstDay.setText(firstDayStr);
-        } catch (Exception e) {
-            tvNextFirstDay.setText("Ngày đầu tháng âm lịch");
+            Calendar nextFirstDay =
+                    LunarReminderUtils.getNextFirstDay();
+
+            tvNextFirstDay.setText(
+                    "Mùng 1: "
+                            + formatter.format(
+                            nextFirstDay.getTime()
+                    )
+            );
+
+        } catch (IllegalArgumentException |
+                 IllegalStateException e) {
+
+            tvNextFirstDay.setText(
+                    "Không xác định được ngày mùng 1"
+            );
         }
     }
 
     // Xu ly su kien nguoi dung
     private void setupListeners() {
+
         // Mo man hinh dem nguoc den Tet
         cardTetCountdown.setOnClickListener(v -> {
+
             Intent intent = new Intent(
                     requireContext(),
                     TetCountdownActivity.class
             );
+
             startActivity(intent);
         });
 
         // Mo man hinh tra cuu ngay le
         cardHoliday.setOnClickListener(v -> {
+
             Intent intent = new Intent(
                     requireContext(),
                     HolidayActivity.class
             );
+
             startActivity(intent);
         });
 
-        // Cho phep click ca the de bat/tat switch nhac ngay ram
-        cardFullMoon.setOnClickListener(v -> switchFullMoon.toggle());
+        // Bo sung tu develop:
+        // Click ca the de bat/tat nhac ngay ram
+        if (cardFullMoon != null) {
+            cardFullMoon.setOnClickListener(
+                    v -> switchFullMoon.toggle()
+            );
+        }
 
-        // Cho phep click ca the de bat/tat switch nhac ngay mung 1
-        cardFirstDay.setOnClickListener(v -> switchFirstDay.toggle());
+        // Click ca the de bat/tat nhac ngay mung 1
+        if (cardFirstDay != null) {
+            cardFirstDay.setOnClickListener(
+                    v -> switchFirstDay.toggle()
+            );
+        }
 
         // Bat tat nhac ngay ram
         switchFullMoon.setOnCheckedChangeListener(
                 (buttonView, isChecked) -> {
-                    settingsManager.setFullMoonEnabled(isChecked);
-                    String message = isChecked
-                            ? "Đã lưu cài đặt bật nhắc ngày rằm"
-                            : "Đã lưu cài đặt tắt nhắc ngày rằm";
 
-                    Toast.makeText(
-                            requireContext(),
-                            message,
-                            Toast.LENGTH_SHORT
-                    ).show();
+                    settingsManager.setFullMoonEnabled(isChecked);
+
+                    if (isChecked) {
+
+                        // Dat lich nhac ngay ram
+                        LunarReminderScheduler.scheduleFullMoon(
+                                requireContext()
+                        );
+
+                        showReminderStatus("ngày rằm");
+
+                    } else {
+
+                        // Huy lich nhac ngay ram
+                        LunarReminderScheduler.cancelFullMoon(
+                                requireContext()
+                        );
+
+                        // Xoa thong bao dang hien thi
+                        NotificationHelper.cancelNotification(
+                                requireContext(),
+                                NotificationHelper.FULL_MOON_NOTIFICATION_ID
+                        );
+
+                        Toast.makeText(
+                                requireContext(),
+                                "Đã tắt nhắc ngày rằm",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
                 }
         );
 
         // Bat tat nhac ngay mung 1
         switchFirstDay.setOnCheckedChangeListener(
                 (buttonView, isChecked) -> {
-                    settingsManager.setFirstDayEnabled(isChecked);
-                    String message = isChecked
-                            ? "Đã lưu cài đặt bật nhắc ngày mùng 1"
-                            : "Đã lưu cài đặt tắt nhắc ngày mùng 1";
 
-                    Toast.makeText(
-                            requireContext(),
-                            message,
-                            Toast.LENGTH_SHORT
-                    ).show();
+                    settingsManager.setFirstDayEnabled(isChecked);
+
+                    if (isChecked) {
+
+                        // Dat lich nhac ngay mung 1
+                        LunarReminderScheduler.scheduleFirstDay(
+                                requireContext()
+                        );
+
+                        showReminderStatus("ngày mùng 1");
+
+                    } else {
+
+                        // Huy lich nhac ngay mung 1
+                        LunarReminderScheduler.cancelFirstDay(
+                                requireContext()
+                        );
+
+                        // Xoa thong bao dang hien thi
+                        NotificationHelper.cancelNotification(
+                                requireContext(),
+                                NotificationHelper.FIRST_DAY_NOTIFICATION_ID
+                        );
+
+                        Toast.makeText(
+                                requireContext(),
+                                "Đã tắt nhắc ngày mùng 1",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
                 }
         );
+    }
+
+    // Hien thi trang thai nhac nho
+    private void showReminderStatus(String reminderName) {
+
+        String message;
+
+        if (!settingsManager.isNotificationEnabled()) {
+
+            message = "Đã lưu cài đặt. Thông báo chung đang tắt.";
+
+        } else if (!NotificationHelper.hasNotificationPermission(
+                requireContext())) {
+
+            message = "Đã lưu cài đặt. Chưa có quyền thông báo.";
+
+        } else {
+
+            message = "Đã bật nhắc " + reminderName;
+        }
+
+        Toast.makeText(
+                requireContext(),
+                message,
+                Toast.LENGTH_SHORT
+        ).show();
     }
 }

@@ -8,6 +8,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CompoundButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,6 +16,9 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.fragment.app.Fragment;
 
 import com.lichvannien.R;
+import com.lichvannien.events.EventReminderScheduler;
+import com.lichvannien.notification.LunarReminderScheduler;
+import com.lichvannien.notification.NotificationHelper;
 
 import java.util.Locale;
 
@@ -57,6 +61,7 @@ public class SettingsFragment extends Fragment {
         setupListeners();
     }
 
+    // Doc cac cai dat da luu
     private void loadSettings() {
 
         switchDarkMode.setChecked(
@@ -70,6 +75,7 @@ public class SettingsFragment extends Fragment {
         updateReminderTime();
     }
 
+    // Xu ly su kien giao dien
     private void setupListeners() {
 
         // CN22 - Bat/tat che do toi
@@ -86,13 +92,69 @@ public class SettingsFragment extends Fragment {
                 }
         );
 
-        // CN23 - Bat/tat thong bao
+        // CN23 - Bat/tat thong bao chung
         switchNotifications.setOnCheckedChangeListener(
                 (buttonView, isChecked) -> {
 
                     settingsManager.setNotificationEnabled(
                             isChecked
                     );
+
+                    if (isChecked) {
+
+                        // Khoi phuc lich nhac am lich
+                        LunarReminderScheduler.scheduleAll(
+                                requireContext()
+                        );
+
+                        // Khoi phuc lich nhac su kien
+                        EventReminderScheduler.scheduleAll(
+                                requireContext()
+                        );
+
+                        // Kiem tra quyen thong bao
+                        if (NotificationHelper.hasNotificationPermission(
+                                requireContext())) {
+
+                            showToast(
+                                    "Đã bật thông báo"
+                            );
+
+                        } else {
+
+                            showToast(
+                                    "Hãy cấp quyền thông báo trong cài đặt điện thoại"
+                            );
+                        }
+
+                    } else {
+
+                        // Huy tat ca lich nhac am lich
+                        LunarReminderScheduler.cancelAll(
+                                requireContext()
+                        );
+
+                        // Huy tat ca lich nhac su kien
+                        EventReminderScheduler.cancelAll(
+                                requireContext()
+                        );
+
+                        // Xoa thong bao ngay ram
+                        NotificationHelper.cancelNotification(
+                                requireContext(),
+                                NotificationHelper.FULL_MOON_NOTIFICATION_ID
+                        );
+
+                        // Xoa thong bao ngay mung 1
+                        NotificationHelper.cancelNotification(
+                                requireContext(),
+                                NotificationHelper.FIRST_DAY_NOTIFICATION_ID
+                        );
+
+                        showToast(
+                                "Đã tắt thông báo chung"
+                        );
+                    }
                 }
         );
 
@@ -102,6 +164,7 @@ public class SettingsFragment extends Fragment {
         );
     }
 
+    // Hien thi hop thoai chon gio
     private void showTimePicker() {
 
         int hour = settingsManager.getReminderHour();
@@ -111,12 +174,39 @@ public class SettingsFragment extends Fragment {
                 requireContext(),
                 (view, selectedHour, selectedMinute) -> {
 
+                    // Luu gio nhac moi
                     settingsManager.setReminderTime(
                             selectedHour,
                             selectedMinute
                     );
 
+                    // Cap nhat giao dien
                     updateReminderTime();
+
+                    // Chi cap nhat lich nhac am lich
+                    LunarReminderScheduler.scheduleAll(
+                            requireContext()
+                    );
+
+                    if (!settingsManager.isNotificationEnabled()) {
+
+                        showToast(
+                                "Đã lưu giờ nhắc. Thông báo chung đang tắt."
+                        );
+
+                    } else if (!NotificationHelper.hasNotificationPermission(
+                            requireContext())) {
+
+                        showToast(
+                                "Đã lưu giờ nhắc. Chưa có quyền thông báo."
+                        );
+
+                    } else {
+
+                        showToast(
+                                "Đã cập nhật giờ nhắc nhở"
+                        );
+                    }
                 },
                 hour,
                 minute,
@@ -127,6 +217,7 @@ public class SettingsFragment extends Fragment {
         dialog.show();
     }
 
+    // Hien thi gio nhac da luu
     private void updateReminderTime() {
 
         String time = String.format(
@@ -137,5 +228,15 @@ public class SettingsFragment extends Fragment {
         );
 
         tvReminderTime.setText(time);
+    }
+
+    // Hien thi thong bao ngan
+    private void showToast(String message) {
+
+        Toast.makeText(
+                requireContext(),
+                message,
+                Toast.LENGTH_SHORT
+        ).show();
     }
 }
