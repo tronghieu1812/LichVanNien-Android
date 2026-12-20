@@ -1,4 +1,3 @@
-
 package com.lichvannien.calendar.fragment;
 
 import android.app.DatePickerDialog;
@@ -13,6 +12,7 @@ import androidx.fragment.app.Fragment;
 import com.lichvannien.R;
 import com.lichvannien.calendar.model.CalendarDay;
 import com.lichvannien.calendar.utils.CanChiUtils;
+import com.lichvannien.calendar.utils.DayTypeUtils;
 import com.lichvannien.calendar.utils.SolarCalendarUtils;
 
 import java.util.Calendar;
@@ -28,6 +28,7 @@ public class DayCalendarFragment extends Fragment {
     private TextView tvDayCanChi;
     private TextView tvMonthCanChi;
     private TextView tvYearCanChi;
+    private TextView tvDayType;
 
     private final Calendar selectedDate =
             Calendar.getInstance(
@@ -53,6 +54,7 @@ public class DayCalendarFragment extends Fragment {
         tvDayCanChi = view.findViewById(R.id.tvDayCanChi);
         tvMonthCanChi = view.findViewById(R.id.tvMonthCanChi);
         tvYearCanChi = view.findViewById(R.id.tvYearCanChi);
+        tvDayType = view.findViewById(R.id.tvDayType);
 
         // Khôi phục ngày đã chọn khi xoay màn hình
         // hoặc thay đổi giao diện sáng/tối
@@ -112,6 +114,13 @@ public class DayCalendarFragment extends Fragment {
                 CanChiUtils.getYearCanChi(
                         calendarDay.getLunarYear());
 
+        DayTypeUtils.DayInfo dayTypeInfo =
+                DayTypeUtils.getDayTypeInfo(
+                        calendarDay.getLunarDay(),
+                        calendarDay.getLunarMonth(),
+                        calendarDay.getLunarYear(),
+                        julianDay);
+
         // Hiển thị dương lịch
         tvWeekday.setText(weekday);
 
@@ -135,6 +144,11 @@ public class DayCalendarFragment extends Fragment {
         tvLunarYear.setText(
                 "Năm " + calendarDay.getLunarYear()
                         + " - " + yearCanChi);
+
+        // Hiển thị loại ngày (Hoàng đạo / Hắc đạo / Bình thường)
+        if (tvDayType != null) {
+            tvDayType.setText(dayTypeInfo.dayType + " (" + dayTypeInfo.trucName + ")");
+        }
 
         // Hiển thị Can Chi
         tvDayCanChi.setText(
@@ -228,4 +242,3 @@ public class DayCalendarFragment extends Fragment {
                 selectedDate.getTimeInMillis());
     }
 }
-

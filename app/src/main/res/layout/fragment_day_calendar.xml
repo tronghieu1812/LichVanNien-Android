@@ -140,6 +140,15 @@
                     android:textStyle="bold"/>
 
                 <TextView
+                    android:id="@+id/tvDayType"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="?attr/colorPrimary"/>
+
+                <TextView
                     android:id="@+id/tvDayCanChi"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
