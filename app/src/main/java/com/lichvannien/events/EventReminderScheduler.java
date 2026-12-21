@@ -1,6 +1,6 @@
 
 package com.lichvannien.events;
-import java.util.TimeZone;
+
 import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
@@ -16,6 +16,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.TimeZone;
 
 public final class EventReminderScheduler {
 
@@ -78,9 +79,7 @@ public final class EventReminderScheduler {
         );
 
         intent.putExtra("event_title", event.getTitle());
-
         intent.putExtra("event_desc", event.getDescription());
-
         intent.putExtra("event_id", event.getId());
 
         PendingIntent pendingIntent =
@@ -92,8 +91,100 @@ public final class EventReminderScheduler {
                                 | PendingIntent.FLAG_IMMUTABLE
                 );
 
-        // Dat lich nhac
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        // Dat lich nhac chinh xac
+        scheduleAlarm(
+                alarmManager,
+                triggerTime,
+                pendingIntent
+        );
+
+        Log.d(TAG,
+                "Da dat lich su kien ID: "
+                        + event.getId()
+                        + " - "
+                        + event.getReminderTime());
+    }
+
+    // Dat Exact Alarm neu co quyen
+    private static void scheduleAlarm(
+            AlarmManager alarmManager,
+            long triggerTime,
+            PendingIntent pendingIntent) {
+
+        try {
+
+            // Android 12 tro len
+            if (Build.VERSION.SDK_INT
+                    >= Build.VERSION_CODES.S) {
+
+                if (alarmManager.canScheduleExactAlarms()) {
+
+                    alarmManager.setExactAndAllowWhileIdle(
+                            AlarmManager.RTC_WAKEUP,
+                            triggerTime,
+                            pendingIntent
+                    );
+
+                    Log.d(TAG, "Da dat Exact Alarm");
+
+                } else {
+
+                    // Chua co quyen thi dung Inexact Alarm
+                    scheduleInexactAlarm(
+                            alarmManager,
+                            triggerTime,
+                            pendingIntent
+                    );
+
+                    Log.w(TAG,
+                            "Chua co quyen Exact Alarm");
+                }
+
+                // Android 6 den Android 11
+            } else if (Build.VERSION.SDK_INT
+                    >= Build.VERSION_CODES.M) {
+
+                alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerTime,
+                        pendingIntent
+                );
+
+                Log.d(TAG, "Da dat Exact Alarm");
+
+            } else {
+
+                alarmManager.setExact(
+                        AlarmManager.RTC_WAKEUP,
+                        triggerTime,
+                        pendingIntent
+                );
+
+                Log.d(TAG, "Da dat Exact Alarm");
+            }
+
+        } catch (SecurityException e) {
+
+            Log.w(TAG,
+                    "Khong the dat Exact Alarm", e);
+
+            // Tranh crash neu khong co quyen
+            scheduleInexactAlarm(
+                    alarmManager,
+                    triggerTime,
+                    pendingIntent
+            );
+        }
+    }
+
+    // Phuong an du phong khi khong co quyen Exact Alarm
+    private static void scheduleInexactAlarm(
+            AlarmManager alarmManager,
+            long triggerTime,
+            PendingIntent pendingIntent) {
+
+        if (Build.VERSION.SDK_INT
+                >= Build.VERSION_CODES.M) {
 
             alarmManager.setAndAllowWhileIdle(
                     AlarmManager.RTC_WAKEUP,
@@ -110,11 +201,7 @@ public final class EventReminderScheduler {
             );
         }
 
-        Log.d(TAG,
-                "Da dat lich su kien ID: "
-                        + event.getId()
-                        + " - "
-                        + event.getReminderTime());
+        Log.d(TAG, "Da dat Inexact Alarm");
     }
 
     // Huy lich nhac cua mot su kien
@@ -177,7 +264,6 @@ public final class EventReminderScheduler {
                     dbHelper.getAllEvents();
 
             for (EventModel event : events) {
-
                 schedule(context, event);
             }
 
@@ -201,7 +287,6 @@ public final class EventReminderScheduler {
                     dbHelper.getAllEvents();
 
             for (EventModel event : events) {
-
                 cancel(context, event.getId());
             }
 
@@ -249,6 +334,7 @@ public final class EventReminderScheduler {
                 );
 
         format.setLenient(false);
+
         format.setTimeZone(
                 TimeZone.getTimeZone("Asia/Ho_Chi_Minh")
         );
