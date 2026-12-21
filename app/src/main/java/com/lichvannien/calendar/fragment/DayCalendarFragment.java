@@ -1,3 +1,4 @@
+
 package com.lichvannien.calendar.fragment;
 
 import android.app.DatePickerDialog;
@@ -82,6 +83,7 @@ public class DayCalendarFragment extends Fragment {
 
         defaultSolarDayColor = tvSolarDay.getCurrentTextColor();
         defaultLunarDayColor = tvLunarDate.getCurrentTextColor();
+
         // Khoi phuc ngay da chon
         if (savedInstanceState != null) {
 
@@ -218,11 +220,11 @@ public class DayCalendarFragment extends Fragment {
         tvDayCanChi.setText("Ngày " + dayCanChi);
 
         // Ngay le
-        // Ngay le
         updateHoliday(day, month, year);
 
-// To mau do cho ngay le am lich
+        // To mau do cho ngay le am lich
         updateLunarHolidayColor(day, month, year);
+
         // Hoang dao, hac dao
         updateDayType(calendarDay, julianDay);
 
@@ -230,7 +232,7 @@ public class DayCalendarFragment extends Fragment {
         updateSolarTerm(day, month, year);
     }
 
-    // Su dung thuat toan cua TV2
+    // Su dung thuat toan phan loai ngay
     private void updateDayType(
             CalendarDay calendarDay,
             int julianDay
@@ -272,9 +274,9 @@ public class DayCalendarFragment extends Fragment {
 
         } else {
 
-            // Ngay binh thuong khong hien thi
+            // An noi dung nhung van giu khoang trong
             tvDayStatus.setText("");
-            tvDayStatus.setVisibility(View.GONE);
+            tvDayStatus.setVisibility(View.INVISIBLE);
         }
     }
 
@@ -327,6 +329,8 @@ public class DayCalendarFragment extends Fragment {
             tvHolidayName.setText(holidayName);
             tvHolidayName.setTextColor(holidayColor);
             tvHolidayName.setBackgroundResource(backgroundId);
+
+            // Co ngay le: hien thi ten ngay le
             tvHolidayName.setVisibility(View.VISIBLE);
 
             tvSolarDay.setTextColor(holidayColor);
@@ -334,12 +338,20 @@ public class DayCalendarFragment extends Fragment {
         } else {
 
             tvHolidayName.setText("");
-            tvHolidayName.setVisibility(View.GONE);
+
+            // Khong co ngay le: an nhung giu khoang trong
+            tvHolidayName.setVisibility(View.INVISIBLE);
+
             tvSolarDay.setTextColor(defaultSolarDayColor);
         }
     }
+
+    // To mau do cho ngay le am lich
     private void updateLunarHolidayColor(
-            int day, int month, int year) {
+            int day,
+            int month,
+            int year
+    ) {
 
         tvLunarDate.setTextColor(defaultLunarDayColor);
 
@@ -361,6 +373,7 @@ public class DayCalendarFragment extends Fragment {
             }
         }
     }
+
     // Chuyen ngay
     private void changeDay(int amount) {
 
