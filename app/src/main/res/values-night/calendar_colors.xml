@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Mau ngay le trong Dark Mode -->
+    <color name="calendar_holiday_text">#FCA5A5</color>
+    <color name="calendar_holiday_background">#450A0A</color>
+
+    <!-- Mau ngay ky niem trong Dark Mode -->
+    <color name="calendar_memorial_text">#FDBA74</color>
+    <color name="calendar_memorial_background">#431407</color>
+
+</resources>

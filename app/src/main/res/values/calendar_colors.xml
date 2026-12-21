@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Mau ngay le -->
+    <color name="calendar_holiday_text">#DC2626</color>
+    <color name="calendar_holiday_background">#FEE2E2</color>
+
+    <!-- Mau ngay ky niem -->
+    <color name="calendar_memorial_text">#C2410C</color>
+    <color name="calendar_memorial_background">#FFEDD5</color>
+
+</resources>
