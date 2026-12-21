@@ -1,4 +1,3 @@
-
 package com.lichvannien.calendar.fragment;
 
 import android.app.DatePickerDialog;
@@ -14,6 +13,7 @@ import androidx.fragment.app.Fragment;
 import com.lichvannien.R;
 import com.lichvannien.calendar.model.CalendarDay;
 import com.lichvannien.calendar.utils.CanChiUtils;
+import com.lichvannien.calendar.utils.DayTypeUtils;
 import com.lichvannien.calendar.utils.SolarCalendarUtils;
 import com.lichvannien.calendar.utils.SolarTermUtils;
 import com.lichvannien.utilities.HolidayUtils;
@@ -35,9 +35,9 @@ public class DayCalendarFragment extends Fragment {
     private TextView tvYearCanChi;
 
     private TextView tvHolidayName;
-
-    // Tiet khi
+    private TextView tvDayStatus;
     private TextView tvSolarTerm;
+
     private View layoutSolarTerm;
 
     private int defaultSolarDayColor;
@@ -61,36 +61,27 @@ public class DayCalendarFragment extends Fragment {
 
         // Anh xa giao dien
         tvWeekday = view.findViewById(R.id.tvWeekday);
-
         tvSolarDay = view.findViewById(R.id.tvSolarDay);
-
         tvSolarMonthYear =
                 view.findViewById(R.id.tvSolarMonthYear);
 
         tvLunarDate = view.findViewById(R.id.tvLunarDate);
-
         tvLunarMonth = view.findViewById(R.id.tvLunarMonth);
 
         tvDayCanChi = view.findViewById(R.id.tvDayCanChi);
-
         tvMonthCanChi = view.findViewById(R.id.tvMonthCanChi);
-
         tvYearCanChi = view.findViewById(R.id.tvYearCanChi);
 
         tvHolidayName = view.findViewById(R.id.tvHolidayName);
+        tvDayStatus = view.findViewById(R.id.tvDayStatus);
 
-        // Anh xa tiet khi
         tvSolarTerm = view.findViewById(R.id.tvSolarTerm);
+        layoutSolarTerm = view.findViewById(R.id.layoutSolarTerm);
 
-        layoutSolarTerm =
-                view.findViewById(R.id.layoutSolarTerm);
-
-        defaultSolarDayColor =
-                tvSolarDay.getCurrentTextColor();
+        defaultSolarDayColor = tvSolarDay.getCurrentTextColor();
 
         // Khoi phuc ngay da chon
         if (savedInstanceState != null) {
-
             selectedDate.setTimeInMillis(
                     savedInstanceState.getLong(
                             "selected_date",
@@ -118,9 +109,7 @@ public class DayCalendarFragment extends Fragment {
     private void updateCalendar() {
 
         int day = selectedDate.get(Calendar.DAY_OF_MONTH);
-
         int month = selectedDate.get(Calendar.MONTH) + 1;
-
         int year = selectedDate.get(Calendar.YEAR);
 
         CalendarDay calendarDay =
@@ -148,7 +137,6 @@ public class DayCalendarFragment extends Fragment {
 
         // Duong lich
         tvWeekday.setText(weekday);
-
         tvSolarDay.setText(String.valueOf(day));
 
         tvSolarMonthYear.setText(
@@ -171,16 +159,65 @@ public class DayCalendarFragment extends Fragment {
 
         // Can Chi
         tvYearCanChi.setText("Năm " + yearCanChi);
-
         tvMonthCanChi.setText("Tháng " + monthCanChi);
-
         tvDayCanChi.setText("Ngày " + dayCanChi);
 
         // Ngay le
         updateHoliday(day, month, year);
 
+        // Hoang dao, hac dao
+        updateDayType(calendarDay, julianDay);
+
         // Tiet khi
         updateSolarTerm(day, month, year);
+    }
+
+    // Su dung thuat toan cua TV2
+    private void updateDayType(
+            CalendarDay calendarDay,
+            int julianDay
+    ) {
+
+        DayTypeUtils.DayInfo dayInfo =
+                DayTypeUtils.getDayTypeInfo(
+                        calendarDay.getLunarDay(),
+                        calendarDay.getLunarMonth(),
+                        calendarDay.getLunarYear(),
+                        julianDay
+                );
+
+        if ("Ngày Hoàng Đạo (Tốt)".equals(dayInfo.dayType)) {
+
+            tvDayStatus.setText("Ngày hoàng đạo");
+
+            tvDayStatus.setTextColor(
+                    ContextCompat.getColor(
+                            requireContext(),
+                            R.color.calendar_hoang_dao_text
+                    )
+            );
+
+            tvDayStatus.setVisibility(View.VISIBLE);
+
+        } else if ("Ngày Hắc Đạo (Xấu)".equals(dayInfo.dayType)) {
+
+            tvDayStatus.setText("Ngày hắc đạo");
+
+            tvDayStatus.setTextColor(
+                    ContextCompat.getColor(
+                            requireContext(),
+                            R.color.calendar_hac_dao_text
+                    )
+            );
+
+            tvDayStatus.setVisibility(View.VISIBLE);
+
+        } else {
+
+            // Ngay binh thuong khong hien thi
+            tvDayStatus.setText("");
+            tvDayStatus.setVisibility(View.GONE);
+        }
     }
 
     // Hien thi tiet khi
@@ -191,16 +228,13 @@ public class DayCalendarFragment extends Fragment {
     ) {
 
         String solarTerm =
-                SolarTermUtils.getSolarTerm(
-                        day, month, year
-                );
+                SolarTermUtils.getSolarTerm(day, month, year);
 
         tvSolarTerm.setText(solarTerm);
-
         layoutSolarTerm.setVisibility(View.VISIBLE);
     }
 
-    // Hien thi ngay le
+    // Hien thi ngay le am lich va duong lich
     private void updateHoliday(
             int day,
             int month,
@@ -212,19 +246,29 @@ public class DayCalendarFragment extends Fragment {
 
         if (!holidayName.isEmpty()) {
 
+            // Hai ngay ky niem duoc hien thi mau cam
+            boolean isMemorial =
+                    holidayName.equals("Ngày Thương binh - Liệt sĩ")
+                            || holidayName.equals(
+                            "Ngày thành lập Quân đội nhân dân Việt Nam"
+                    );
+
+            int colorId = isMemorial
+                    ? R.color.calendar_memorial_text
+                    : R.color.calendar_holiday_text;
+
+            int backgroundId = isMemorial
+                    ? R.drawable.bg_calendar_memorial
+                    : R.drawable.bg_calendar_holiday;
+
             int holidayColor = ContextCompat.getColor(
                     requireContext(),
-                    R.color.calendar_holiday_text
+                    colorId
             );
 
             tvHolidayName.setText(holidayName);
-
             tvHolidayName.setTextColor(holidayColor);
-
-            tvHolidayName.setBackgroundResource(
-                    R.drawable.bg_calendar_holiday
-            );
-
+            tvHolidayName.setBackgroundResource(backgroundId);
             tvHolidayName.setVisibility(View.VISIBLE);
 
             tvSolarDay.setTextColor(holidayColor);
@@ -232,9 +276,7 @@ public class DayCalendarFragment extends Fragment {
         } else {
 
             tvHolidayName.setText("");
-
             tvHolidayName.setVisibility(View.GONE);
-
             tvSolarDay.setTextColor(defaultSolarDayColor);
         }
     }
@@ -283,7 +325,6 @@ public class DayCalendarFragment extends Fragment {
                         (view, year, month, day) -> {
 
                             selectedDate.set(year, month, day);
-
                             updateCalendar();
                         },
                         selectedDate.get(Calendar.YEAR),
@@ -292,15 +333,11 @@ public class DayCalendarFragment extends Fragment {
                 );
 
         Calendar minDate = Calendar.getInstance();
-
         minDate.clear();
-
         minDate.set(1900, Calendar.JANUARY, 1);
 
         Calendar maxDate = Calendar.getInstance();
-
         maxDate.clear();
-
         maxDate.set(2100, Calendar.DECEMBER, 31);
 
         dialog.getDatePicker().setMinDate(

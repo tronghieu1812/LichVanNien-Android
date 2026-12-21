@@ -66,7 +66,7 @@
                         android:textSize="21sp"
                         android:textStyle="bold"
                         android:textColor="?android:attr/textColorPrimary"
-                        tools:text="Tháng 4 năm 2027"/>
+                        tools:text="Tháng 3 năm 2027"/>
 
                     <Button
                         android:id="@+id/btnNextDay"
@@ -93,7 +93,7 @@
                     android:textSize="150sp"
                     android:textStyle="bold"
                     android:textColor="?attr/colorPrimary"
-                    tools:text="3"/>
+                    tools:text="15"/>
 
                 <!-- THU TRONG TUAN -->
                 <TextView
@@ -105,7 +105,7 @@
                     android:textSize="26sp"
                     android:textStyle="bold"
                     android:textColor="?android:attr/textColorPrimary"
-                    tools:text="Thứ Bảy"/>
+                    tools:text="Thứ Hai"/>
 
                 <!-- NGAY LE -->
                 <TextView
@@ -128,70 +128,31 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:gravity="center"
-                    android:textSize="15sp"
+                    android:textSize="16sp"
                     android:textStyle="bold"
-                    android:visibility="gone"/>
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    tools:text="Ngày hoàng đạo"
+                    tools:textColor="@color/calendar_hoang_dao_text"/>
 
                 <!-- DUONG PHAN CACH -->
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
-                    android:layout_marginTop="32dp"
-                    android:layout_marginBottom="24dp"
+                    android:layout_marginTop="24dp"
+                    android:layout_marginBottom="20dp"
                     android:background="?android:attr/listDivider"/>
 
-                <!-- THONG TIN PHIA DUOI -->
+                <!-- HAI COT AM LICH VA CAN CHI -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minHeight="160dp"
+                    android:minHeight="140dp"
                     android:orientation="horizontal"
                     android:gravity="center_vertical"
                     android:baselineAligned="false">
 
-                    <!-- COT 1: GIO HOANG DAO -->
-                    <LinearLayout
-                        android:id="@+id/layoutHoangDaoHours"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1.1"
-                        android:orientation="vertical"
-                        android:gravity="center"
-                        android:paddingEnd="4dp"
-                        android:visibility="gone"
-                        tools:visibility="visible">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:text="GIỜ HOÀNG ĐẠO"
-                            android:textSize="11sp"
-                            android:textStyle="bold"
-                            android:textColor="?android:attr/textColorSecondary"/>
-
-                        <TextView
-                            android:id="@+id/tvHoangDaoHours"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:gravity="center"
-                            android:textSize="12sp"
-                            android:lineSpacingExtra="5dp"
-                            android:textColor="?android:attr/textColorPrimary"
-                            tools:text="Tý (23h–01h)\nSửu (01h–03h)\nMão (05h–07h)\nNgọ (11h–13h)\nThân (15h–17h)\nDậu (17h–19h)"/>
-
-                    </LinearLayout>
-
-                    <View
-                        android:id="@+id/dividerHoangDao"
-                        android:layout_width="1dp"
-                        android:layout_height="140dp"
-                        android:background="?android:attr/listDivider"
-                        android:visibility="gone"
-                        tools:visibility="visible"/>
-
-                    <!-- COT 2: AM LICH -->
+                    <!-- COT 1: AM LICH -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -206,11 +167,10 @@
                             android:layout_height="wrap_content"
                             android:gravity="center"
                             android:text="ÂM LỊCH"
-                            android:textSize="12sp"
+                            android:textSize="13sp"
                             android:textStyle="bold"
                             android:textColor="?android:attr/textColorSecondary"/>
 
-                        <!-- SO NGAY AM -->
                         <TextView
                             android:id="@+id/tvLunarDate"
                             android:layout_width="match_parent"
@@ -218,12 +178,11 @@
                             android:layout_marginTop="8dp"
                             android:gravity="center"
                             android:includeFontPadding="false"
-                            android:textSize="56sp"
+                            android:textSize="64sp"
                             android:textStyle="bold"
                             android:textColor="?attr/colorPrimary"
-                            tools:text="27"/>
+                            tools:text="8"/>
 
-                        <!-- THANG AM -->
                         <TextView
                             android:id="@+id/tvLunarMonth"
                             android:layout_width="match_parent"
@@ -235,7 +194,6 @@
                             android:textColor="?android:attr/textColorPrimary"
                             tools:text="Tháng 2"/>
 
-                        <!-- GIU ID CU DE TUONG THICH JAVA -->
                         <TextView
                             android:id="@+id/tvLunarYear"
                             android:layout_width="wrap_content"
@@ -244,25 +202,28 @@
 
                     </LinearLayout>
 
+                    <!-- DUONG PHAN CACH DOC -->
                     <View
                         android:layout_width="1dp"
-                        android:layout_height="140dp"
+                        android:layout_height="130dp"
                         android:background="?android:attr/listDivider"/>
 
-                    <!-- COT 3: NAM THANG NGAY -->
+                    <!-- COT 2: CAN CHI -->
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_weight="1.4"
+                        android:layout_weight="1"
                         android:orientation="vertical"
-                        android:gravity="center_vertical"
-                        android:paddingStart="10dp">
+                        android:gravity="center"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="4dp">
 
                         <TextView
                             android:id="@+id/tvYearCanChi"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textSize="15sp"
+                            android:gravity="center"
+                            android:textSize="16sp"
                             android:textColor="?android:attr/textColorPrimary"
                             tools:text="Năm Đinh Mùi"/>
 
@@ -271,7 +232,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="16dp"
-                            android:textSize="15sp"
+                            android:gravity="center"
+                            android:textSize="16sp"
                             android:textColor="?android:attr/textColorPrimary"
                             tools:text="Tháng Quý Mão"/>
 
@@ -280,9 +242,10 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="16dp"
-                            android:textSize="15sp"
+                            android:gravity="center"
+                            android:textSize="16sp"
                             android:textColor="?android:attr/textColorPrimary"
-                            tools:text="Ngày Nhâm Tý"/>
+                            tools:text="Ngày Quý Tỵ"/>
 
                     </LinearLayout>
 
@@ -325,7 +288,7 @@
                             android:textSize="16sp"
                             android:textStyle="bold"
                             android:textColor="?attr/colorPrimary"
-                            tools:text="Xuân phân"/>
+                            tools:text="Kinh trập"/>
 
                     </LinearLayout>
 
