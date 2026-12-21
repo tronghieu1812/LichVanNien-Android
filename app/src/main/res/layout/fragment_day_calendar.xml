@@ -141,10 +141,12 @@
                     android:background="@drawable/bg_calendar_holiday"
                     android:gravity="center"
                     android:padding="12dp"
+                    android:lines="2"
+                    android:ellipsize="end"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     android:textColor="@color/calendar_holiday_text"
-                    android:visibility="gone"/>
+                    android:visibility="invisible"/>
 
                 <!-- HOANG DAO VA HAC DAO -->
                 <TextView
@@ -153,9 +155,10 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:gravity="center"
+                    android:lines="1"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:visibility="gone"
+                    android:visibility="invisible"
                     tools:visibility="visible"
                     tools:text="Ngày hoàng đạo"
                     tools:textColor="@color/calendar_hoang_dao_text"/>
