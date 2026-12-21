@@ -1,9 +1,12 @@
-
 package com.lichvannien.calendar.fragment;
 
 import android.app.DatePickerDialog;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.util.Log;
+import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -13,14 +16,17 @@ import androidx.fragment.app.Fragment;
 
 import com.lichvannien.R;
 import com.lichvannien.calendar.model.CalendarDay;
+import com.lichvannien.calendar.utils.CalendarEventUtils;
 import com.lichvannien.calendar.utils.CanChiUtils;
 import com.lichvannien.calendar.utils.DayTypeUtils;
 import com.lichvannien.calendar.utils.SolarCalendarUtils;
 import com.lichvannien.calendar.utils.SolarTermUtils;
+import com.lichvannien.events.EventModel;
 import com.lichvannien.utilities.HolidayUtils;
 import com.lichvannien.utilities.Holiday;
 
 import java.util.Calendar;
+import java.util.List;
 import java.util.TimeZone;
 
 public class DayCalendarFragment extends Fragment {
@@ -42,6 +48,11 @@ public class DayCalendarFragment extends Fragment {
 
     private View layoutSolarTerm;
 
+    // CAC THANH PHAN SU KIEN CA NHAN
+    private TextView tvEventCount;
+    private TextView tvEmptyEvents;
+    private LinearLayout layoutCalendarEvents;
+
     private int defaultSolarDayColor;
     private int defaultLunarDayColor;
 
@@ -62,7 +73,7 @@ public class DayCalendarFragment extends Fragment {
 
         super.onViewCreated(view, savedInstanceState);
 
-        // Anh xa giao dien
+        // Anh xa giao dien lich ngay
         tvWeekday = view.findViewById(R.id.tvWeekday);
         tvSolarDay = view.findViewById(R.id.tvSolarDay);
         tvSolarMonthYear =
@@ -80,6 +91,12 @@ public class DayCalendarFragment extends Fragment {
 
         tvSolarTerm = view.findViewById(R.id.tvSolarTerm);
         layoutSolarTerm = view.findViewById(R.id.layoutSolarTerm);
+
+        // Anh xa giao dien su kien ca nhan
+        tvEventCount = view.findViewById(R.id.tvEventCount);
+        tvEmptyEvents = view.findViewById(R.id.tvEmptyEvents);
+        layoutCalendarEvents =
+                view.findViewById(R.id.layoutCalendarEvents);
 
         defaultSolarDayColor = tvSolarDay.getCurrentTextColor();
         defaultLunarDayColor = tvLunarDate.getCurrentTextColor();
@@ -140,6 +157,22 @@ public class DayCalendarFragment extends Fragment {
                 .setOnClickListener(v -> showToday());
 
         updateCalendar();
+    }
+
+    // Cap nhat su kien khi quay lai man hinh lich
+    @Override
+    public void onResume() {
+
+        super.onResume();
+
+        if (getView() != null) {
+
+            int day = selectedDate.get(Calendar.DAY_OF_MONTH);
+            int month = selectedDate.get(Calendar.MONTH) + 1;
+            int year = selectedDate.get(Calendar.YEAR);
+
+            updatePersonalEvents(day, month, year);
+        }
     }
 
     // Mo man hinh lich thang
@@ -230,6 +263,158 @@ public class DayCalendarFragment extends Fragment {
 
         // Tiet khi
         updateSolarTerm(day, month, year);
+
+        // Su kien ca nhan
+        updatePersonalEvents(day, month, year);
+    }
+
+    // ==========================================
+    // HIEN THI SU KIEN CA NHAN TRONG NGAY
+    // ==========================================
+
+    private void updatePersonalEvents(
+            int day,
+            int month,
+            int year
+    ) {
+
+        // Kiem tra giao dien da duoc khoi tao
+        if (layoutCalendarEvents == null
+                || tvEventCount == null
+                || tvEmptyEvents == null
+                || !isAdded()) {
+            return;
+        }
+
+        // Xoa danh sach cua ngay truoc
+        layoutCalendarEvents.removeAllViews();
+
+        try {
+
+            // Lay du lieu tu database cua TV2
+            List<EventModel> events =
+                    CalendarEventUtils.getEventsForDate(
+                            requireContext(),
+                            day,
+                            month,
+                            year
+                    );
+
+            // Hien thi so luong su kien
+            tvEventCount.setText(
+                    events.size() + " sự kiện"
+            );
+
+            // Neu ngay nay khong co su kien
+            if (events.isEmpty()) {
+
+                tvEmptyEvents.setText(
+                        "Không có sự kiện trong ngày"
+                );
+
+                tvEmptyEvents.setVisibility(View.VISIBLE);
+                layoutCalendarEvents.setVisibility(View.GONE);
+
+                return;
+            }
+
+            // Neu co su kien
+            tvEmptyEvents.setVisibility(View.GONE);
+            layoutCalendarEvents.setVisibility(View.VISIBLE);
+
+            LayoutInflater inflater =
+                    LayoutInflater.from(requireContext());
+
+            for (EventModel event : events) {
+
+                View eventView = inflater.inflate(
+                        R.layout.item_calendar_event,
+                        layoutCalendarEvents,
+                        false
+                );
+
+                View viewEventColor =
+                        eventView.findViewById(
+                                R.id.viewEventColor
+                        );
+
+                TextView tvTitle =
+                        eventView.findViewById(
+                                R.id.tvCalendarEventTitle
+                        );
+
+                TextView tvTime =
+                        eventView.findViewById(
+                                R.id.tvCalendarEventTime
+                        );
+
+                TextView tvReminder =
+                        eventView.findViewById(
+                                R.id.tvCalendarEventReminder
+                        );
+
+                // Ten su kien
+                tvTitle.setText(event.getTitle());
+
+                // Thoi gian su kien
+                String eventTime = event.getEventTime();
+
+                if (eventTime == null
+                        || eventTime.trim().isEmpty()) {
+
+                    tvTime.setText("Không đặt giờ");
+
+                } else {
+
+                    tvTime.setText(eventTime);
+                }
+
+                // Mau phan loai su kien
+                int eventColor = Color.parseColor("#2563EB");
+
+                String color = event.getColor();
+
+                if (color != null && !color.trim().isEmpty()) {
+
+                    try {
+                        eventColor = Color.parseColor(color);
+                    } catch (IllegalArgumentException e) {
+                        // Su dung mau mac dinh neu mau khong hop le
+                    }
+                }
+
+                viewEventColor.setBackgroundColor(eventColor);
+
+                // Trang thai nhac nho
+                tvReminder.setVisibility(
+                        event.isReminder()
+                                ? View.VISIBLE
+                                : View.GONE
+                );
+
+                // Them su kien vao danh sach
+                layoutCalendarEvents.addView(eventView);
+            }
+
+        } catch (RuntimeException e) {
+
+            Log.e(
+                    "DayCalendarFragment",
+                    "Khong the tai su kien ca nhan",
+                    e
+            );
+
+            layoutCalendarEvents.removeAllViews();
+            layoutCalendarEvents.setVisibility(View.GONE);
+
+            tvEventCount.setText("—");
+
+            tvEmptyEvents.setText(
+                    "Không thể tải sự kiện"
+            );
+
+            tvEmptyEvents.setVisibility(View.VISIBLE);
+        }
     }
 
     // Su dung thuat toan phan loai ngay
@@ -330,7 +515,6 @@ public class DayCalendarFragment extends Fragment {
             tvHolidayName.setTextColor(holidayColor);
             tvHolidayName.setBackgroundResource(backgroundId);
 
-            // Co ngay le: hien thi ten ngay le
             tvHolidayName.setVisibility(View.VISIBLE);
 
             tvSolarDay.setTextColor(holidayColor);
@@ -456,5 +640,15 @@ public class DayCalendarFragment extends Fragment {
                 "selected_date",
                 selectedDate.getTimeInMillis()
         );
+    }
+
+    @Override
+    public void onDestroyView() {
+
+        super.onDestroyView();
+
+        tvEventCount = null;
+        tvEmptyEvents = null;
+        layoutCalendarEvents = null;
     }
 }

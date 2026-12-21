@@ -1,6 +1,7 @@
 package com.lichvannien.calendar.fragment;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
 
@@ -13,10 +14,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.lichvannien.R;
 import com.lichvannien.calendar.adapter.CalendarAdapter;
 import com.lichvannien.calendar.model.CalendarDay;
+import com.lichvannien.calendar.utils.CalendarEventUtils;
 
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Set;
 import java.util.TimeZone;
 
 public class MonthCalendarFragment extends Fragment {
@@ -68,7 +71,7 @@ public class MonthCalendarFragment extends Fragment {
         RecyclerView recyclerView =
                 view.findViewById(R.id.rvMonthCalendar);
 
-        // Khoi phuc trang thai khi xoay man hinh
+        // Khoi phuc trang thai
         if (savedInstanceState != null) {
 
             selectedDate.setTimeInMillis(
@@ -119,6 +122,46 @@ public class MonthCalendarFragment extends Fragment {
                 .setOnClickListener(v -> { });
 
         updateCalendar();
+    }
+
+    // Tai lai su kien khi quay ve lich thang
+    @Override
+    public void onResume() {
+
+        super.onResume();
+
+        if (getView() != null && calendarAdapter != null) {
+            refreshPersonalEvents();
+        }
+    }
+
+    // Doc danh sach ngay co su kien tu SQLite
+    private void refreshPersonalEvents() {
+
+        if (!isAdded() || calendarAdapter == null) {
+            return;
+        }
+
+        try {
+
+            Set<String> eventDates =
+                    CalendarEventUtils.getEventDates(
+                            requireContext()
+                    );
+
+            Log.d("EVENT_DEBUG", "So ngay co su kien: " + eventDates.size());
+            Log.d("EVENT_DEBUG", "Danh sach ngay: " + eventDates);
+
+            calendarAdapter.setEventDates(eventDates);
+
+        } catch (RuntimeException e) {
+
+            Log.e(
+                    "MonthCalendarFragment",
+                    "Khong the tai su kien ca nhan",
+                    e
+            );
+        }
     }
 
     // Cap nhat giao dien lich thang
@@ -293,5 +336,14 @@ public class MonthCalendarFragment extends Fragment {
                 "selected_date",
                 selectedDate.getTimeInMillis()
         );
+    }
+
+    @Override
+    public void onDestroyView() {
+
+        super.onDestroyView();
+
+        tvMonthYear = null;
+        calendarAdapter = null;
     }
 }
