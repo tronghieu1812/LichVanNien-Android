@@ -1,4 +1,3 @@
-
 package com.lichvannien.calendar.adapter;
 
 import android.content.Context;
@@ -15,6 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.lichvannien.R;
 import com.lichvannien.calendar.model.CalendarDay;
+import com.lichvannien.calendar.utils.CalendarEventUtils;
 import com.lichvannien.calendar.utils.DayTypeUtils;
 import com.lichvannien.calendar.utils.SolarCalendarUtils;
 import com.lichvannien.utilities.Holiday;
@@ -23,8 +23,10 @@ import com.lichvannien.utilities.HolidayUtils;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TimeZone;
 
 public class CalendarAdapter
@@ -34,6 +36,9 @@ public class CalendarAdapter
 
     private final Map<Integer, List<Holiday>> holidayCache =
             new HashMap<>();
+
+    // Tap hop cac ngay co su kien ca nhan
+    private final Set<String> eventDates = new HashSet<>();
 
     private final OnDayClickListener listener;
 
@@ -48,6 +53,18 @@ public class CalendarAdapter
     public void setDays(List<CalendarDay> newDays) {
         days.clear();
         days.addAll(newDays);
+        notifyDataSetChanged();
+    }
+
+    // Cap nhat danh sach ngay co su kien
+    public void setEventDates(Set<String> newEventDates) {
+
+        eventDates.clear();
+
+        if (newEventDates != null) {
+            eventDates.addAll(newEventDates);
+        }
+
         notifyDataSetChanged();
     }
 
@@ -79,13 +96,17 @@ public class CalendarAdapter
         holder.tvLunarDay.setTextColor(holder.defaultLunarColor);
 
         holder.dot.setVisibility(View.INVISIBLE);
+        holder.eventDot.setVisibility(View.INVISIBLE);
 
         // O trong ngoai pham vi nam ho tro
         if (day == null) {
+
             holder.tvSolarDay.setText("");
             holder.tvLunarDay.setText("");
+
             holder.itemView.setOnClickListener(null);
             holder.itemView.setClickable(false);
+
             return;
         }
 
@@ -100,13 +121,16 @@ public class CalendarAdapter
         String lunarText;
 
         if (day.getLunarDay() == 1) {
+
             lunarText = day.getLunarDay()
                     + "/" + day.getLunarMonth();
 
             if (day.isLeapMonth()) {
                 lunarText += "N";
             }
+
         } else {
+
             lunarText = String.valueOf(day.getLunarDay());
         }
 
@@ -157,12 +181,12 @@ public class CalendarAdapter
             }
         }
 
-        // Le duong lich: to do so ngay duong
+        // Le duong lich
         if (solarHoliday) {
             holder.tvSolarDay.setTextColor(holidayColor);
         }
 
-        // Le am lich: to do so ngay am
+        // Le am lich
         if (lunarHoliday) {
             holder.tvLunarDay.setTextColor(holidayColor);
         }
@@ -200,6 +224,23 @@ public class CalendarAdapter
                             context,
                             R.color.calendar_hac_dao_text
                     )
+            );
+        }
+
+        // Kiem tra ngay co su kien ca nhan
+        boolean hasPersonalEvent =
+                CalendarEventUtils.hasEvent(
+                        eventDates,
+                        day.getSolarDay(),
+                        day.getSolarMonth(),
+                        day.getSolarYear()
+                );
+
+        if (hasPersonalEvent) {
+
+            showDot(
+                    holder.eventDot,
+                    Color.parseColor("#2563EB")
             );
         }
 
@@ -269,6 +310,7 @@ public class CalendarAdapter
                 true)) {
 
             if (value.resourceId != 0) {
+
                 return ContextCompat.getColor(
                         context,
                         value.resourceId
@@ -299,7 +341,9 @@ public class CalendarAdapter
 
         TextView tvSolarDay;
         TextView tvLunarDay;
+
         View dot;
+        View eventDot;
 
         int defaultSolarColor;
         int defaultLunarColor;
@@ -318,6 +362,10 @@ public class CalendarAdapter
 
             dot = itemView.findViewById(
                     R.id.viewDayTypeDot
+            );
+
+            eventDot = itemView.findViewById(
+                    R.id.viewPersonalEventDot
             );
 
             defaultSolarColor =

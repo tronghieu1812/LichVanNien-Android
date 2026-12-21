@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/layoutCalendarDay"
     android:layout_width="match_parent"
@@ -19,22 +20,47 @@
         android:textColor="?android:attr/textColorPrimary"
         android:textSize="19sp"
         android:textStyle="bold"
+        android:includeFontPadding="false"
         tools:text="25" />
 
     <TextView
         android:id="@+id/tvMonthLunarDay"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
+        android:layout_marginTop="4dp"
         android:textColor="?android:attr/textColorSecondary"
-        android:textSize="11sp"
+        android:textSize="12sp"
+        android:fontFamily="sans-serif-medium"
+        android:includeFontPadding="false"
         tools:text="17" />
 
-    <View
-        android:id="@+id/viewDayTypeDot"
-        android:layout_width="10dp"
+    <!-- HAI CHAM MAU DOC LAP -->
+    <LinearLayout
+        android:layout_width="wrap_content"
         android:layout_height="10dp"
-        android:layout_marginTop="4dp"
-        android:visibility="invisible"  />
+        android:layout_marginTop="5dp"
+        android:orientation="horizontal"
+        android:gravity="center">
+
+        <!-- Hoang dao / Hac dao -->
+        <View
+            android:id="@+id/viewDayTypeDot"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:visibility="invisible"
+            tools:background="#16A34A"
+            tools:visibility="visible" />
+
+        <!-- Su kien ca nhan -->
+        <View
+            android:id="@+id/viewPersonalEventDot"
+            android:layout_width="8dp"
+            android:layout_height="8dp"
+            android:layout_marginStart="4dp"
+            android:visibility="invisible"
+            tools:background="#2563EB"
+            tools:visibility="visible" />
+
+    </LinearLayout>
 
 </LinearLayout>
