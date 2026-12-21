@@ -82,13 +82,45 @@ public class DayCalendarFragment extends Fragment {
 
         // Khoi phuc ngay da chon
         if (savedInstanceState != null) {
+
             selectedDate.setTimeInMillis(
                     savedInstanceState.getLong(
                             "selected_date",
                             selectedDate.getTimeInMillis()
                     )
             );
+
+        } else if (getArguments() != null) {
+
+            // Nhan ngay duoc chon tu lich thang
+            Bundle args = getArguments();
+
+            int day = args.getInt(
+                    "day",
+                    selectedDate.get(Calendar.DAY_OF_MONTH)
+            );
+
+            int month = args.getInt(
+                    "month",
+                    selectedDate.get(Calendar.MONTH) + 1
+            );
+
+            int year = args.getInt(
+                    "year",
+                    selectedDate.get(Calendar.YEAR)
+            );
+
+            selectedDate.set(year, month - 1, day);
         }
+
+        // Su kien chuyen doi lich ngay va lich thang
+        view.findViewById(R.id.btnSwitchToDay)
+                .setOnClickListener(v -> {
+                    // Dang o man hinh lich ngay
+                });
+
+        view.findViewById(R.id.btnSwitchToMonth)
+                .setOnClickListener(v -> openMonthCalendar());
 
         // Su kien cac nut
         view.findViewById(R.id.btnPreviousDay)
@@ -106,6 +138,27 @@ public class DayCalendarFragment extends Fragment {
         updateCalendar();
     }
 
+    // Mo man hinh lich thang
+    private void openMonthCalendar() {
+
+        int day = selectedDate.get(Calendar.DAY_OF_MONTH);
+        int month = selectedDate.get(Calendar.MONTH) + 1;
+        int year = selectedDate.get(Calendar.YEAR);
+
+        MonthCalendarFragment fragment =
+                MonthCalendarFragment.newInstance(
+                        day,
+                        month,
+                        year
+                );
+
+        getParentFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragmentContainer, fragment)
+                .commit();
+    }
+
+    // Cap nhat noi dung lich ngay
     private void updateCalendar() {
 
         int day = selectedDate.get(Calendar.DAY_OF_MONTH);
@@ -326,6 +379,7 @@ public class DayCalendarFragment extends Fragment {
 
                             selectedDate.set(year, month, day);
                             updateCalendar();
+
                         },
                         selectedDate.get(Calendar.YEAR),
                         selectedDate.get(Calendar.MONTH),

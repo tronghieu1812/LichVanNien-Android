@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/layoutCalendarDay"
+    android:layout_width="match_parent"
+    android:layout_height="68dp"
+    android:layout_margin="2dp"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:padding="3dp"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground">
+
+    <TextView
+        android:id="@+id/tvMonthSolarDay"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="?android:attr/textColorPrimary"
+        android:textSize="19sp"
+        android:textStyle="bold"
+        tools:text="25" />
+
+    <TextView
+        android:id="@+id/tvMonthLunarDay"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="11sp"
+        tools:text="17" />
+
+    <View
+        android:id="@+id/viewDayTypeDot"
+        android:layout_width="6dp"
+        android:layout_height="6dp"
+        android:layout_marginTop="4dp"
+        android:visibility="invisible"
+        tools:visibility="visible"
+        tools:background="#22C55E" />
+
+</LinearLayout>
