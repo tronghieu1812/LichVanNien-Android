@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Lịch Vạn Niên</string>
+    <string name="app_name">Lịch Việt</string>
     <string name="title_activity_events">Quản lý sự kiện</string>
     <string name="search_events">Tìm kiếm sự kiện, ghi chú...</string>
     <string name="add_event">Thêm sự kiện</string>

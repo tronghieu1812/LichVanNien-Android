@@ -1,11 +1,12 @@
-<?xml version="1.0" encoding="utf-8"?>
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?android:attr/colorBackground"
-    android:fillViewport="true">
+    android:fillViewport="true"
+    android:scrollbars="none">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -13,118 +14,48 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <TextView
+        <include layout="@layout/layout_calendar_header" />
+
+
+        <!-- CHUYEN DOI LICH NGAY VA LICH THANG -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Lịch ngày"
-            android:textSize="24sp"
-            android:textStyle="bold"
-            android:textColor="?attr/colorPrimary"/>
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
 
+            <Button
+                android:id="@+id/btnSwitchToDay"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="4dp"
+                android:backgroundTint="?attr/colorPrimary"
+                android:textColor="?attr/colorOnPrimary"
+                android:text="Lịch ngày"
+                android:textAllCaps="false"/>
+
+            <Button
+                android:id="@+id/btnSwitchToMonth"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:layout_marginStart="4dp"
+                android:backgroundTint="?attr/colorSurface"
+                android:textColor="?attr/colorPrimary"
+                android:text="Lịch tháng"
+                android:textAllCaps="false"/>
+
+        </LinearLayout>
+
+        <!-- TO LICH CHINH -->
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             app:cardBackgroundColor="?attr/colorSurface"
             app:cardCornerRadius="16dp"
-            app:cardElevation="2dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:padding="20dp">
-
-                <TextView
-                    android:id="@+id/tvWeekday"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="18sp"
-                    android:textColor="?android:attr/textColorSecondary"/>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:orientation="horizontal">
-
-                    <Button
-                        android:id="@+id/btnPreviousDay"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="0dp"
-                        android:contentDescription="Ngày trước"
-                        android:text="‹"
-                        android:textSize="24sp"/>
-
-                    <TextView
-                        android:id="@+id/tvSolarDay"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:gravity="center"
-                        android:textColor="?attr/colorPrimary"
-                        android:textSize="80sp"
-                        android:textStyle="bold"/>
-
-                    <Button
-                        android:id="@+id/btnNextDay"
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:padding="0dp"
-                        android:contentDescription="Ngày sau"
-                        android:text="›"
-                        android:textSize="24sp"/>
-
-                </LinearLayout>
-
-                <TextView
-                    android:id="@+id/tvSolarMonthYear"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="20sp"
-                    android:textStyle="bold"/>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginBottom="16dp"
-                    android:background="?android:attr/listDivider"/>
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="ÂM LỊCH"
-                    android:textSize="14sp"/>
-
-                <TextView
-                    android:id="@+id/tvLunarDate"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:textSize="24sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:id="@+id/tvLunarYear"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textSize="16sp"/>
-
-            </LinearLayout>
-
-        </androidx.cardview.widget.CardView>
-
-        <androidx.cardview.widget.CardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            app:cardBackgroundColor="?attr/colorSurface"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp">
+            app:cardElevation="3dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -132,60 +63,294 @@
                 android:orientation="vertical"
                 android:padding="16dp">
 
-                <TextView
+                <!-- THANG NAM VA DIEU HUONG -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Thông tin Can Chi"
-                    android:textSize="18sp"
-                    android:textStyle="bold"/>
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
 
+                    <Button
+                        android:id="@+id/btnPreviousDay"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:backgroundTint="@android:color/transparent"
+                        android:padding="0dp"
+                        android:text="‹"
+                        android:textSize="36sp"
+                        android:textStyle="bold"
+                        android:textColor="?attr/colorPrimary"
+                        android:contentDescription="Ngày trước"/>
+
+                    <TextView
+                        android:id="@+id/tvSolarMonthYear"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:textSize="21sp"
+                        android:textStyle="bold"
+                        android:textColor="?android:attr/textColorPrimary"
+                        tools:text="Tháng 3 năm 2027"/>
+
+                    <Button
+                        android:id="@+id/btnNextDay"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:backgroundTint="@android:color/transparent"
+                        android:padding="0dp"
+                        android:text="›"
+                        android:textSize="36sp"
+                        android:textStyle="bold"
+                        android:textColor="?attr/colorPrimary"
+                        android:contentDescription="Ngày sau"/>
+
+                </LinearLayout>
+
+                <!-- NGAY DUONG LICH -->
                 <TextView
-                    android:id="@+id/tvDayType"
+                    android:id="@+id/tvSolarDay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:gravity="center"
+                    android:includeFontPadding="false"
+                    android:textSize="150sp"
+                    android:textStyle="bold"
+                    android:textColor="?attr/colorPrimary"
+                    tools:text="15"/>
+
+                <!-- THU TRONG TUAN -->
+                <TextView
+                    android:id="@+id/tvWeekday"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
+                    android:gravity="center"
+                    android:textSize="26sp"
+                    android:textStyle="bold"
+                    android:textColor="?android:attr/textColorPrimary"
+                    tools:text="Thứ Hai"/>
+
+                <!-- NGAY LE -->
+                <TextView
+                    android:id="@+id/tvHolidayName"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_calendar_holiday"
+                    android:gravity="center"
+                    android:padding="12dp"
                     android:textSize="16sp"
                     android:textStyle="bold"
-                    android:textColor="?attr/colorPrimary"/>
+                    android:textColor="@color/calendar_holiday_text"
+                    android:visibility="gone"/>
 
+                <!-- HOANG DAO VA HAC DAO -->
                 <TextView
-                    android:id="@+id/tvDayCanChi"
+                    android:id="@+id/tvDayStatus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:textSize="16sp"/>
+                    android:gravity="center"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    tools:text="Ngày hoàng đạo"
+                    tools:textColor="@color/calendar_hoang_dao_text"/>
 
-                <TextView
-                    android:id="@+id/tvMonthCanChi"
+                <!-- DUONG PHAN CACH -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="24dp"
+                    android:layout_marginBottom="20dp"
+                    android:background="?android:attr/listDivider"/>
+
+                <!-- HAI COT AM LICH VA CAN CHI -->
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textSize="16sp"/>
+                    android:minHeight="140dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:baselineAligned="false">
 
-                <TextView
-                    android:id="@+id/tvYearCanChi"
+                    <!-- COT 1: AM LICH -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:text="ÂM LỊCH"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            android:textColor="?android:attr/textColorSecondary"/>
+
+                        <TextView
+                            android:id="@+id/tvLunarDate"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center"
+                            android:includeFontPadding="false"
+                            android:textSize="64sp"
+                            android:textStyle="bold"
+                            android:textColor="?attr/colorPrimary"
+                            tools:text="8"/>
+
+                        <TextView
+                            android:id="@+id/tvLunarMonth"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="8dp"
+                            android:gravity="center"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textColor="?android:attr/textColorPrimary"
+                            tools:text="Tháng 2"/>
+
+                        <TextView
+                            android:id="@+id/tvLunarYear"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:visibility="gone"/>
+
+                    </LinearLayout>
+
+                    <!-- DUONG PHAN CACH DOC -->
+                    <View
+                        android:layout_width="1dp"
+                        android:layout_height="130dp"
+                        android:background="?android:attr/listDivider"/>
+
+                    <!-- COT 2: CAN CHI -->
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical"
+                        android:gravity="center"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="4dp">
+
+                        <TextView
+                            android:id="@+id/tvYearCanChi"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:gravity="center"
+                            android:textSize="16sp"
+                            android:textColor="?android:attr/textColorPrimary"
+                            tools:text="Năm Đinh Mùi"/>
+
+                        <TextView
+                            android:id="@+id/tvMonthCanChi"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:gravity="center"
+                            android:textSize="16sp"
+                            android:textColor="?android:attr/textColorPrimary"
+                            tools:text="Tháng Quý Mão"/>
+
+                        <TextView
+                            android:id="@+id/tvDayCanChi"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="16dp"
+                            android:gravity="center"
+                            android:textSize="16sp"
+                            android:textColor="?android:attr/textColorPrimary"
+                            tools:text="Ngày Quý Tỵ"/>
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+                <!-- TIET KHI -->
+                <LinearLayout
+                    android:id="@+id/layoutSolarTerm"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:textSize="16sp"/>
+                    android:layout_marginTop="20dp"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    tools:visibility="visible">
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="?android:attr/listDivider"/>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Tiết khí"
+                            android:textSize="15sp"
+                            android:textColor="?android:attr/textColorSecondary"/>
+
+                        <TextView
+                            android:id="@+id/tvSolarTerm"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textSize="16sp"
+                            android:textStyle="bold"
+                            android:textColor="?attr/colorPrimary"
+                            tools:text="Kinh trập"/>
+
+                    </LinearLayout>
+
+                </LinearLayout>
 
             </LinearLayout>
 
         </androidx.cardview.widget.CardView>
 
-        <Button
-            android:id="@+id/btnSelectDate"
+        <!-- CAC NUT THAO TAC -->
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="16dp"
-            android:text="Chọn ngày bất kỳ"/>
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/btnToday"
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="8dp"
-            android:text="Quay về hôm nay"/>
+            <Button
+                android:id="@+id/btnSelectDate"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="6dp"
+                android:text="Chọn ngày"
+                android:textAllCaps="false"
+                android:textSize="15sp"/>
+
+            <Button
+                android:id="@+id/btnToday"
+                android:layout_width="0dp"
+                android:layout_height="56dp"
+                android:layout_weight="1"
+                android:layout_marginStart="6dp"
+                android:text="Hôm nay"
+                android:textAllCaps="false"
+                android:textSize="15sp"/>
+
+        </LinearLayout>
 
     </LinearLayout>
 

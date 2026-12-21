@@ -7,6 +7,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.lichvannien.R;
@@ -14,6 +15,8 @@ import com.lichvannien.calendar.model.CalendarDay;
 import com.lichvannien.calendar.utils.CanChiUtils;
 import com.lichvannien.calendar.utils.DayTypeUtils;
 import com.lichvannien.calendar.utils.SolarCalendarUtils;
+import com.lichvannien.calendar.utils.SolarTermUtils;
+import com.lichvannien.utilities.HolidayUtils;
 
 import java.util.Calendar;
 import java.util.TimeZone;
@@ -23,16 +26,26 @@ public class DayCalendarFragment extends Fragment {
     private TextView tvWeekday;
     private TextView tvSolarDay;
     private TextView tvSolarMonthYear;
+
     private TextView tvLunarDate;
-    private TextView tvLunarYear;
+    private TextView tvLunarMonth;
+
     private TextView tvDayCanChi;
     private TextView tvMonthCanChi;
     private TextView tvYearCanChi;
-    private TextView tvDayType;
+
+    private TextView tvHolidayName;
+    private TextView tvDayStatus;
+    private TextView tvSolarTerm;
+
+    private View layoutSolarTerm;
+
+    private int defaultSolarDayColor;
 
     private final Calendar selectedDate =
             Calendar.getInstance(
-                    TimeZone.getTimeZone("Asia/Ho_Chi_Minh"));
+                    TimeZone.getTimeZone("Asia/Ho_Chi_Minh")
+            );
 
     public DayCalendarFragment() {
         super(R.layout.fragment_day_calendar);
@@ -41,50 +54,111 @@ public class DayCalendarFragment extends Fragment {
     @Override
     public void onViewCreated(
             @NonNull View view,
-            @Nullable Bundle savedInstanceState) {
+            @Nullable Bundle savedInstanceState
+    ) {
 
         super.onViewCreated(view, savedInstanceState);
 
-        // Ánh xạ các thành phần giao diện
+        // Anh xa giao dien
         tvWeekday = view.findViewById(R.id.tvWeekday);
         tvSolarDay = view.findViewById(R.id.tvSolarDay);
-        tvSolarMonthYear = view.findViewById(R.id.tvSolarMonthYear);
+        tvSolarMonthYear =
+                view.findViewById(R.id.tvSolarMonthYear);
+
         tvLunarDate = view.findViewById(R.id.tvLunarDate);
-        tvLunarYear = view.findViewById(R.id.tvLunarYear);
+        tvLunarMonth = view.findViewById(R.id.tvLunarMonth);
+
         tvDayCanChi = view.findViewById(R.id.tvDayCanChi);
         tvMonthCanChi = view.findViewById(R.id.tvMonthCanChi);
         tvYearCanChi = view.findViewById(R.id.tvYearCanChi);
-        tvDayType = view.findViewById(R.id.tvDayType);
 
-        // Khôi phục ngày đã chọn khi xoay màn hình
-        // hoặc thay đổi giao diện sáng/tối
+        tvHolidayName = view.findViewById(R.id.tvHolidayName);
+        tvDayStatus = view.findViewById(R.id.tvDayStatus);
+
+        tvSolarTerm = view.findViewById(R.id.tvSolarTerm);
+        layoutSolarTerm = view.findViewById(R.id.layoutSolarTerm);
+
+        defaultSolarDayColor = tvSolarDay.getCurrentTextColor();
+
+        // Khoi phuc ngay da chon
         if (savedInstanceState != null) {
+
             selectedDate.setTimeInMillis(
                     savedInstanceState.getLong(
                             "selected_date",
-                            selectedDate.getTimeInMillis()));
+                            selectedDate.getTimeInMillis()
+                    )
+            );
+
+        } else if (getArguments() != null) {
+
+            // Nhan ngay duoc chon tu lich thang
+            Bundle args = getArguments();
+
+            int day = args.getInt(
+                    "day",
+                    selectedDate.get(Calendar.DAY_OF_MONTH)
+            );
+
+            int month = args.getInt(
+                    "month",
+                    selectedDate.get(Calendar.MONTH) + 1
+            );
+
+            int year = args.getInt(
+                    "year",
+                    selectedDate.get(Calendar.YEAR)
+            );
+
+            selectedDate.set(year, month - 1, day);
         }
 
-        // Chuyển sang ngày trước
+        // Su kien chuyen doi lich ngay va lich thang
+        view.findViewById(R.id.btnSwitchToDay)
+                .setOnClickListener(v -> {
+                    // Dang o man hinh lich ngay
+                });
+
+        view.findViewById(R.id.btnSwitchToMonth)
+                .setOnClickListener(v -> openMonthCalendar());
+
+        // Su kien cac nut
         view.findViewById(R.id.btnPreviousDay)
                 .setOnClickListener(v -> changeDay(-1));
 
-        // Chuyển sang ngày sau
         view.findViewById(R.id.btnNextDay)
                 .setOnClickListener(v -> changeDay(1));
 
-        // Chọn ngày bất kỳ
         view.findViewById(R.id.btnSelectDate)
                 .setOnClickListener(v -> openDatePicker());
 
-        // Quay về ngày hôm nay
         view.findViewById(R.id.btnToday)
                 .setOnClickListener(v -> showToday());
 
         updateCalendar();
     }
 
-    // Hiển thị thông tin ngày đang chọn
+    // Mo man hinh lich thang
+    private void openMonthCalendar() {
+
+        int day = selectedDate.get(Calendar.DAY_OF_MONTH);
+        int month = selectedDate.get(Calendar.MONTH) + 1;
+        int year = selectedDate.get(Calendar.YEAR);
+
+        MonthCalendarFragment fragment =
+                MonthCalendarFragment.newInstance(
+                        day,
+                        month,
+                        year
+                );
+
+        getParentFragmentManager()
+                .beginTransaction()
+                .replace(R.id.fragmentContainer, fragment)
+                .commit();
+    }
+
+    // Cap nhat noi dung lich ngay
     private void updateCalendar() {
 
         int day = selectedDate.get(Calendar.DAY_OF_MONTH);
@@ -95,12 +169,10 @@ public class DayCalendarFragment extends Fragment {
                 new CalendarDay(day, month, year);
 
         int julianDay =
-                SolarCalendarUtils.toJulianDay(
-                        day, month, year);
+                SolarCalendarUtils.toJulianDay(day, month, year);
 
         String weekday =
-                SolarCalendarUtils.getDayOfWeek(
-                        day, month, year);
+                SolarCalendarUtils.getDayOfWeek(day, month, year);
 
         String dayCanChi =
                 CanChiUtils.getDayCanChi(julianDay);
@@ -108,60 +180,161 @@ public class DayCalendarFragment extends Fragment {
         String monthCanChi =
                 CanChiUtils.getMonthCanChi(
                         calendarDay.getLunarMonth(),
-                        calendarDay.getLunarYear());
+                        calendarDay.getLunarYear()
+                );
 
         String yearCanChi =
                 CanChiUtils.getYearCanChi(
-                        calendarDay.getLunarYear());
+                        calendarDay.getLunarYear()
+                );
 
-        DayTypeUtils.DayInfo dayTypeInfo =
+        // Duong lich
+        tvWeekday.setText(weekday);
+        tvSolarDay.setText(String.valueOf(day));
+
+        tvSolarMonthYear.setText(
+                "Tháng " + month + " năm " + year
+        );
+
+        // Am lich
+        tvLunarDate.setText(
+                String.valueOf(calendarDay.getLunarDay())
+        );
+
+        String lunarMonth =
+                "Tháng " + calendarDay.getLunarMonth();
+
+        if (calendarDay.isLeapMonth()) {
+            lunarMonth += " (nhuận)";
+        }
+
+        tvLunarMonth.setText(lunarMonth);
+
+        // Can Chi
+        tvYearCanChi.setText("Năm " + yearCanChi);
+        tvMonthCanChi.setText("Tháng " + monthCanChi);
+        tvDayCanChi.setText("Ngày " + dayCanChi);
+
+        // Ngay le
+        updateHoliday(day, month, year);
+
+        // Hoang dao, hac dao
+        updateDayType(calendarDay, julianDay);
+
+        // Tiet khi
+        updateSolarTerm(day, month, year);
+    }
+
+    // Su dung thuat toan cua TV2
+    private void updateDayType(
+            CalendarDay calendarDay,
+            int julianDay
+    ) {
+
+        DayTypeUtils.DayInfo dayInfo =
                 DayTypeUtils.getDayTypeInfo(
                         calendarDay.getLunarDay(),
                         calendarDay.getLunarMonth(),
                         calendarDay.getLunarYear(),
-                        julianDay);
+                        julianDay
+                );
 
-        // Hiển thị dương lịch
-        tvWeekday.setText(weekday);
+        if ("Ngày Hoàng Đạo (Tốt)".equals(dayInfo.dayType)) {
 
-        tvSolarDay.setText(String.valueOf(day));
+            tvDayStatus.setText("Ngày hoàng đạo");
 
-        tvSolarMonthYear.setText(
-                "Tháng " + month + " năm " + year);
+            tvDayStatus.setTextColor(
+                    ContextCompat.getColor(
+                            requireContext(),
+                            R.color.calendar_hoang_dao_text
+                    )
+            );
 
-        // Hiển thị âm lịch
-        String lunarDate =
-                calendarDay.getLunarDay()
-                        + "/"
-                        + calendarDay.getLunarMonth();
+            tvDayStatus.setVisibility(View.VISIBLE);
 
-        if (calendarDay.isLeapMonth()) {
-            lunarDate += " (nhuận)";
+        } else if ("Ngày Hắc Đạo (Xấu)".equals(dayInfo.dayType)) {
+
+            tvDayStatus.setText("Ngày hắc đạo");
+
+            tvDayStatus.setTextColor(
+                    ContextCompat.getColor(
+                            requireContext(),
+                            R.color.calendar_hac_dao_text
+                    )
+            );
+
+            tvDayStatus.setVisibility(View.VISIBLE);
+
+        } else {
+
+            // Ngay binh thuong khong hien thi
+            tvDayStatus.setText("");
+            tvDayStatus.setVisibility(View.GONE);
         }
-
-        tvLunarDate.setText(lunarDate);
-
-        tvLunarYear.setText(
-                "Năm " + calendarDay.getLunarYear()
-                        + " - " + yearCanChi);
-
-        // Hiển thị loại ngày (Hoàng đạo / Hắc đạo / Bình thường)
-        if (tvDayType != null) {
-            tvDayType.setText(dayTypeInfo.dayType + " (" + dayTypeInfo.trucName + ")");
-        }
-
-        // Hiển thị Can Chi
-        tvDayCanChi.setText(
-                "Can Chi ngày: " + dayCanChi);
-
-        tvMonthCanChi.setText(
-                "Can Chi tháng: " + monthCanChi);
-
-        tvYearCanChi.setText(
-                "Can Chi năm: " + yearCanChi);
     }
 
-    // Chuyển ngày trước hoặc ngày sau
+    // Hien thi tiet khi
+    private void updateSolarTerm(
+            int day,
+            int month,
+            int year
+    ) {
+
+        String solarTerm =
+                SolarTermUtils.getSolarTerm(day, month, year);
+
+        tvSolarTerm.setText(solarTerm);
+        layoutSolarTerm.setVisibility(View.VISIBLE);
+    }
+
+    // Hien thi ngay le am lich va duong lich
+    private void updateHoliday(
+            int day,
+            int month,
+            int year
+    ) {
+
+        String holidayName =
+                HolidayUtils.getHolidayName(day, month, year);
+
+        if (!holidayName.isEmpty()) {
+
+            // Hai ngay ky niem duoc hien thi mau cam
+            boolean isMemorial =
+                    holidayName.equals("Ngày Thương binh - Liệt sĩ")
+                            || holidayName.equals(
+                            "Ngày thành lập Quân đội nhân dân Việt Nam"
+                    );
+
+            int colorId = isMemorial
+                    ? R.color.calendar_memorial_text
+                    : R.color.calendar_holiday_text;
+
+            int backgroundId = isMemorial
+                    ? R.drawable.bg_calendar_memorial
+                    : R.drawable.bg_calendar_holiday;
+
+            int holidayColor = ContextCompat.getColor(
+                    requireContext(),
+                    colorId
+            );
+
+            tvHolidayName.setText(holidayName);
+            tvHolidayName.setTextColor(holidayColor);
+            tvHolidayName.setBackgroundResource(backgroundId);
+            tvHolidayName.setVisibility(View.VISIBLE);
+
+            tvSolarDay.setTextColor(holidayColor);
+
+        } else {
+
+            tvHolidayName.setText("");
+            tvHolidayName.setVisibility(View.GONE);
+            tvSolarDay.setTextColor(defaultSolarDayColor);
+        }
+    }
+
+    // Chuyen ngay
     private void changeDay(int amount) {
 
         Calendar nextDate =
@@ -171,18 +344,18 @@ public class DayCalendarFragment extends Fragment {
 
         int year = nextDate.get(Calendar.YEAR);
 
-        // Giới hạn phạm vi thuật toán âm lịch
         if (year < 1900 || year > 2100) {
             return;
         }
 
         selectedDate.setTimeInMillis(
-                nextDate.getTimeInMillis());
+                nextDate.getTimeInMillis()
+        );
 
         updateCalendar();
     }
 
-    // Quay về hôm nay
+    // Quay ve hom nay
     private void showToday() {
 
         int[] today = SolarCalendarUtils.getToday();
@@ -190,12 +363,13 @@ public class DayCalendarFragment extends Fragment {
         selectedDate.set(
                 today[2],
                 today[1] - 1,
-                today[0]);
+                today[0]
+        );
 
         updateCalendar();
     }
 
-    // Mở hộp thoại chọn ngày
+    // Chon ngay bat ky
     private void openDatePicker() {
 
         DatePickerDialog dialog =
@@ -203,10 +377,9 @@ public class DayCalendarFragment extends Fragment {
                         requireContext(),
                         (view, year, month, day) -> {
 
-                            selectedDate.set(
-                                    year, month, day);
-
+                            selectedDate.set(year, month, day);
                             updateCalendar();
+
                         },
                         selectedDate.get(Calendar.YEAR),
                         selectedDate.get(Calendar.MONTH),
@@ -222,23 +395,26 @@ public class DayCalendarFragment extends Fragment {
         maxDate.set(2100, Calendar.DECEMBER, 31);
 
         dialog.getDatePicker().setMinDate(
-                minDate.getTimeInMillis());
+                minDate.getTimeInMillis()
+        );
 
         dialog.getDatePicker().setMaxDate(
-                maxDate.getTimeInMillis());
+                maxDate.getTimeInMillis()
+        );
 
         dialog.show();
     }
 
-    // Lưu ngày đang chọn
     @Override
     public void onSaveInstanceState(
-            @NonNull Bundle outState) {
+            @NonNull Bundle outState
+    ) {
 
         super.onSaveInstanceState(outState);
 
         outState.putLong(
                 "selected_date",
-                selectedDate.getTimeInMillis());
+                selectedDate.getTimeInMillis()
+        );
     }
 }
