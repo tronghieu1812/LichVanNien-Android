@@ -17,6 +17,7 @@ import com.lichvannien.calendar.utils.DayTypeUtils;
 import com.lichvannien.calendar.utils.SolarCalendarUtils;
 import com.lichvannien.calendar.utils.SolarTermUtils;
 import com.lichvannien.utilities.HolidayUtils;
+import com.lichvannien.utilities.Holiday;
 
 import java.util.Calendar;
 import java.util.TimeZone;
@@ -41,6 +42,7 @@ public class DayCalendarFragment extends Fragment {
     private View layoutSolarTerm;
 
     private int defaultSolarDayColor;
+    private int defaultLunarDayColor;
 
     private final Calendar selectedDate =
             Calendar.getInstance(
@@ -79,7 +81,7 @@ public class DayCalendarFragment extends Fragment {
         layoutSolarTerm = view.findViewById(R.id.layoutSolarTerm);
 
         defaultSolarDayColor = tvSolarDay.getCurrentTextColor();
-
+        defaultLunarDayColor = tvLunarDate.getCurrentTextColor();
         // Khoi phuc ngay da chon
         if (savedInstanceState != null) {
 
@@ -216,8 +218,11 @@ public class DayCalendarFragment extends Fragment {
         tvDayCanChi.setText("Ngày " + dayCanChi);
 
         // Ngay le
+        // Ngay le
         updateHoliday(day, month, year);
 
+// To mau do cho ngay le am lich
+        updateLunarHolidayColor(day, month, year);
         // Hoang dao, hac dao
         updateDayType(calendarDay, julianDay);
 
@@ -333,7 +338,29 @@ public class DayCalendarFragment extends Fragment {
             tvSolarDay.setTextColor(defaultSolarDayColor);
         }
     }
+    private void updateLunarHolidayColor(
+            int day, int month, int year) {
 
+        tvLunarDate.setTextColor(defaultLunarDayColor);
+
+        for (Holiday holiday : HolidayUtils.getHolidays(year)) {
+
+            if (holiday.isLunar()
+                    && holiday.getDay() == day
+                    && holiday.getMonth() == month
+                    && holiday.getYear() == year) {
+
+                tvLunarDate.setTextColor(
+                        ContextCompat.getColor(
+                                requireContext(),
+                                R.color.calendar_holiday_text
+                        )
+                );
+
+                break;
+            }
+        }
+    }
     // Chuyen ngay
     private void changeDay(int amount) {
 

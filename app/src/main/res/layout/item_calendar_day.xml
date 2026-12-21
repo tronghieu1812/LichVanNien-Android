@@ -32,11 +32,9 @@
 
     <View
         android:id="@+id/viewDayTypeDot"
-        android:layout_width="6dp"
-        android:layout_height="6dp"
+        android:layout_width="10dp"
+        android:layout_height="10dp"
         android:layout_marginTop="4dp"
-        android:visibility="invisible"
-        tools:visibility="visible"
-        tools:background="#22C55E" />
+        android:visibility="invisible"  />
 
 </LinearLayout>
