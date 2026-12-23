@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <item
+        android:id="@+id/nav_calendar"
+        android:icon="@android:drawable/ic_menu_my_calendar"
+        android:title="Lịch" />
+
+    <item
+        android:id="@+id/nav_events"
+        android:icon="@android:drawable/ic_menu_agenda"
+        android:title="Sự kiện" />
+
+    <item
+        android:id="@+id/nav_utilities"
+        android:icon="@android:drawable/ic_menu_manage"
+        android:title="Tiện ích" />
+
+    <item
+        android:id="@+id/nav_settings"
+        android:icon="@android:drawable/ic_menu_preferences"
+        android:title="Cài đặt" />
+
+</menu>

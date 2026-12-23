@@ -1,4 +1,4 @@
-# Ứng dụng Lịch Vạn Niên trên Android
+# Ứng dụng Lịch Việt trên Android
 
 Bài tập lớn môn Lập trình di động — Ứng dụng offline chạy trên thiết bị Android thật, hỗ trợ xem lịch âm dương, quản lý sự kiện cá nhân, tiện ích ngày lễ và cài đặt thông báo nhắc nhở.
 
@@ -9,8 +9,8 @@ Bài tập lớn môn Lập trình di động — Ứng dụng offline chạy tr
 - **Thiết kế & Quản lý mã nguồn:** Figma, GitHub
 
 ## 2. Phân công thành viên & 24 Chức năng
-- **TV1 (Vũ Minh Hiếu):** Module 1 — Lịch vạn niên (Xem lịch ngày/tháng/năm, đổi âm dương, can chi, chọn ngày, hôm nay, ngày lễ); quản lý Figma chung.
-- **TV2 (Vũ Trọng Hiếu):** Module 2 — Quản lý sự kiện (Danh sách, thêm, sửa, xóa, tìm kiếm, màu sắc, ghi chú theo ngày, nhắc sự kiện); thiết kế SQLite/ERD; quản lý GitHub repository.
+- **TV1 (Vũ Minh Hiếu):** Module 1 — Lịch vạn niên (Xem lịch ngày/tháng, can chi, chọn ngày, hôm nay, ngày lễ); quản lý Figma chung.
+- **TV2 (Vũ Trọng Hiếu):** Module 2 — Quản lý sự kiện (Danh sách, thêm, sửa, xóa, tìm kiếm, màu sắc, ghi chú theo ngày, nhắc sự kiện, ngày hoàng đạo/hắc đạo); thiết kế SQLite/ERD; quản lý GitHub repository.
 - **TV3 (Trần Tiến Đạt):** Module 3 & 4 — Tiện ích và Cài đặt (Nhắc ngày rằm, nhắc mùng 1, đếm ngược Tết, tra cứu ngày lễ, Dark/Light theme, bật/tắt thông báo, cài giờ nhắc); điều hướng 4 tab và tích hợp hệ thống.
 
 ## 3. Quy ước tích hợp & Cơ sở dữ liệu

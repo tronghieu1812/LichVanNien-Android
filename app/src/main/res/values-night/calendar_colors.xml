@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <color name="calendar_holiday_text">#FCA5A5</color>
+    <color name="calendar_holiday_background">#450A0A</color>
+
+    <color name="calendar_memorial_text">#FDBA74</color>
+    <color name="calendar_memorial_background">#431407</color>
+
+    <color name="calendar_hoang_dao_text">#86EFAC</color>
+    <color name="calendar_hac_dao_text">#94A3B8</color>
+
+</resources>
