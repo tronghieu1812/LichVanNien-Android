@@ -6,7 +6,7 @@ Bài tập lớn môn Lập trình di động — Ứng dụng offline chạy tr
 - **Ngôn ngữ & Giao diện:** Java, XML
 - **IDE & Môi trường:** Android Studio, Android SDK
 - **Lưu trữ cục bộ:** SQLite, SharedPreferences
-- **Thiết kế & Quản lý mã nguồn:** Figma, GitHub
+- **Thiết kế & Quản lý mã nguồn:** Canva, GitHub
 
 ## 2. Phân công thành viên & 24 Chức năng
 - **TV1 (Vũ Minh Hiếu):** Module 1 — Lịch vạn niên (Xem lịch ngày/tháng, can chi, chọn ngày, hôm nay, ngày lễ); quản lý tài liệu thiết kế dự án chung.
